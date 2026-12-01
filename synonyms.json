@@ -1,0 +1,14 @@
+{
+  "_readme": [
+    "Words that mean the same thing, so searching one finds the others.",
+    "Each array is one group. Order does not matter. Lower case, no punctuation.",
+    "Add a group, commit, and both directories pick it up on the next page load.",
+    "This file is merged with the built-in list - it does not replace it.",
+    "If this file is missing or malformed the built-in list simply stands."
+  ],
+  "groups": [
+    ["ets", "transport", "commute", "cab", "shuttle"],
+    ["wis", "workinsync", "workplace"],
+    ["mis", "moveinsync"]
+  ]
+}

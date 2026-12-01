@@ -25,6 +25,10 @@ const COUNT_ONLY  = String(process.env.COUNT_ONLY || "").toLowerCase() === "true
 const API         = (process.env.FIGMA_API_BASE || "https://api.figma.com").replace(/\/+$/, "");
 // Set SITE_KEY and the published blob is encrypted. Unset, it is plain gzip.
 const SITE_KEY    = readKey(process.env.SITE_KEY);
+// Turning encryption off would otherwise orphan the sealed index already on
+// disk, and an unreadable previous index means re-indexing all over again.
+// OLD_SITE_KEY opens it for reading only, so the switch stays incremental.
+const READ_KEY    = SITE_KEY || readKey(process.env.OLD_SITE_KEY);
 
 const DEFAULT_LABELS   = ["for internal use", "section-titles", "section-titles-lg", "sub section header", "page-titles"];
 const DEFAULT_EXCLUDES = ["graveyard", "experiments", "earlier versions", "inspiration", "sandbox", "archive", "deprecated"];
@@ -74,7 +78,7 @@ function readData() {
   // unseal() handles both shapes: a sealed blob (needs SITE_KEY) and plain gzip.
   // Getting this wrong is expensive rather than loud - the previous index would
   // read as empty and every run would become a full re-index.
-  try { return unseal(fs.readFileSync(BIN_PATH), SITE_KEY); }
+  try { return unseal(fs.readFileSync(BIN_PATH), READ_KEY); }
   catch (e) {
     if (fs.existsSync(BIN_PATH))
       console.warn("Could not read the previous index (" + ((e && e.message) || e) +
@@ -562,7 +566,7 @@ function writeOutputs(records) {
   fs.writeFileSync(BIN_PATH + ".tmp", gz);
   fs.renameSync(BIN_PATH + ".tmp", BIN_PATH);
   console.log(sealed ? "  index sealed with SITE_KEY"
-                     : "  index written unsealed (no SITE_KEY set)");
+                     : "  index written unsealed - anyone with the URL can read it");
   // never leave a readable copy behind in the repo
   try { if (fs.existsSync(DATA_PATH)) fs.unlinkSync(DATA_PATH); } catch {}
   fs.writeFileSync(STATE_PATH, JSON.stringify({

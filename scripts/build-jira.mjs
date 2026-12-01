@@ -18,6 +18,25 @@ const SITE      = (process.env.JIRA_SITE || "").trim().replace(/^https?:\/\//, "
 const EMAIL     = (process.env.JIRA_EMAIL || "").trim();
 const TOKEN     = (process.env.JIRA_TOKEN || "").trim();
 const SITE_KEY  = readKey(process.env.SITE_KEY);
+// Optional: names to take out of ticket titles before they are published.
+// The directory is a public page, so a title like "[BOFA] attendance upload"
+// puts a client name on the open internet. Scrubbing costs a few words of
+// search and nothing else. An empty list means publish titles as they are.
+const REDACT = (() => {
+  try {
+    const d = JSON.parse(fs.readFileSync(process.env.REDACT_PATH || "jira-redact.json", "utf8"));
+    const names = (Array.isArray(d) ? d : (d && d.names) || [])
+      .map(x => String(x || "").trim()).filter(Boolean)
+      .sort((a, b) => b.length - a.length);
+    if (!names.length) return null;
+    return new RegExp("\\b(" + names.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")\\b", "gi");
+  } catch { return null; }
+})();
+let redacted = 0;
+function scrub(title) {
+  if (!REDACT) return title;
+  return title.replace(REDACT, () => { redacted++; return "[client]"; });
+}
 // A run that collapses is almost always Jira saying no, not 1,200 tickets
 // vanishing. Below this share of last week's total the result is not published.
 const FLOOR     = Number(process.env.MIN_RETAIN || 0.5);
@@ -68,7 +87,7 @@ async function ticketsFor(fileKey) {
       out.push({
         k: it.key,
         s: ((it.fields || {}).status || {}).name || "",
-        t: ((it.fields || {}).summary || "").slice(0, 300)
+        t: scrub(((it.fields || {}).summary || "").slice(0, 300))
       });
     }
     token = d.nextPageToken || null;
@@ -139,6 +158,7 @@ const sum = [
   "| Unique tickets | " + unique.size + " |",
   "| Ticket-file pairs | " + pairs + (prevTotal ? " (was " + prevTotal + ")" : "") + " |",
   "| Lookups that failed | " + errors + " |",
+  "| Names scrubbed from titles | " + (REDACT ? redacted : "off") + " |",
   "| Published | " + Math.round(buf.length / 1024) + " KB" + (sealed ? ", sealed" : ", unsealed") + " |"
 ].join("\n");
 console.log("\n" + sum.replace(/\|/g, " "));

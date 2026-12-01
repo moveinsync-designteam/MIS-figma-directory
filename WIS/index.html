@@ -5,94 +5,206 @@
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
 <meta name="googlebot" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WorkInSync Figma Directory</title>
+<title>WIS Figma Directory</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
-  :root{--bg:#0a0a0f;--surface:rgba(255,255,255,0.02);--surface-hover:rgba(139,92,246,0.08);--border:rgba(255,255,255,0.06);--text:#e4e4e7;--text-dim:rgba(255,255,255,0.35);--text-muted:rgba(255,255,255,0.25);--accent:#a78bfa;--accent-dim:rgba(139,92,246,0.2);--accent-border:rgba(139,92,246,0.15);--tag-bg:rgba(139,92,246,0.1);--tag-text:#c4b5fd;--fresh:#10b981;--recent:#60a5fa;--aging:#f59e0b;--stale:#ef4444}
-  body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
-  .header{border-bottom:1px solid var(--border);padding:20px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-  .header-left{display:flex;align-items:center;gap:10px}
-  .logo{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,#a78bfa,#6d28d9);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#fff}
-  .header h1{font-size:18px;font-weight:600;letter-spacing:-0.02em}
-  .header .org{font-size:12px;color:var(--text-dim)}
-  .meta{font-size:11px;color:var(--text-muted)}
-  .filters{padding:16px 24px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-  .search-wrap{position:relative;flex:1 1 260px;min-width:200px}
-  .search-wrap input{width:100%;padding:9px 12px 9px 34px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:8px;color:var(--text);font-size:13px;outline:none}
-  .search-wrap input:focus{border-color:rgba(139,92,246,0.3)}
-  .search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:14px;opacity:0.3}
-  select{padding:9px 10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:8px;color:var(--text);font-size:12px;outline:none}
-  select option{background:#1a1a2e}
-  .stats{padding:0 24px 12px;display:flex;gap:16px;font-size:11px;color:var(--text-muted);flex-wrap:wrap}
-  .dot{width:6px;height:6px;border-radius:50%;display:inline-block;margin-right:4px;vertical-align:middle}
-  .file-list{padding:0 24px 24px;display:flex;flex-direction:column;gap:2px}
-  .file-row{display:grid;grid-template-columns:minmax(0,1fr) 150px 100px 50px;gap:12px;align-items:start;padding:12px 16px;background:var(--surface);border-radius:8px;transition:background 0.12s}
-  .file-row:hover{background:var(--surface-hover)}
-  .file-name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f4f4f5;cursor:pointer;text-decoration:none}
-  .file-name:hover{color:var(--accent)}
-  .ic{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:5px;
-      border:1px solid transparent;background:none;color:rgba(255,255,255,0.3);cursor:pointer;padding:0;
-      font-family:inherit;text-decoration:none;vertical-align:middle;margin-left:4px}
-  .ic:hover{color:var(--accent);border-color:rgba(139,92,246,0.32);background:rgba(139,92,246,0.14)}
-  .ic svg{display:block}
-  .file-project{font-size:11px;color:var(--text-muted);margin-top:2px}
-  .tag{display:inline-block;padding:3px 8px;background:var(--tag-bg);border:1px solid var(--accent-border);border-radius:5px;font-size:11px;color:var(--tag-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-  .time{font-size:12px;color:rgba(255,255,255,0.4)}
-  .staleness-dot{width:8px;height:8px;border-radius:50%;display:inline-block;opacity:0.8}
-  .match-info{font-size:11px;margin-top:6px;display:flex;flex-wrap:wrap;gap:6px 10px}
-  .match-tag{padding:3px 8px;background:rgba(139,92,246,0.15);border:1px solid rgba(139,92,246,0.25);border-radius:4px;color:var(--tag-text);font-size:11px;cursor:pointer;white-space:nowrap;transition:all 0.2s}
-  .match-tag:hover{background:rgba(139,92,246,0.25)}
-  .no-results{padding:40px 0;text-align:center;color:var(--text-muted);font-size:13px}
-  .empty{padding:80px 24px;text-align:center}
-  .empty-icon{font-size:40px;margin-bottom:16px;opacity:0.3}
-  @media(max-width:700px){
-    .file-row{grid-template-columns:minmax(0,1fr) auto}
-    .file-row>:nth-child(2),.file-row>:nth-child(4){display:none}
+  :root{
+    --bg:#070b0e;--surface:rgba(255,255,255,0.022);--border:rgba(255,255,255,0.07);
+    --text:#e4e7e7;--text-dim:rgba(255,255,255,0.42);--text-muted:rgba(255,255,255,0.27);
+    --accent:#a78bfa;--accent-soft:rgba(167,139,250,0.12);--accent-border:rgba(167,139,250,0.3);
+    --tag:#ddd6fe;--fresh:#10b981;--recent:#60a5fa;--aging:#f59e0b;--stale:#ef4444;
   }
+  body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);
+       min-height:100vh;-webkit-font-smoothing:antialiased}
 
-  /* floating preview */
-  .pv{position:fixed;right:22px;bottom:22px;width:430px;background:#0b1114;border:1px solid rgba(139,92,246,0.32);
-      border-radius:12px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.6);z-index:50;
-      opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .16s,transform .16s}
-  .pv.on{opacity:1;transform:translateY(0);pointer-events:auto}
-  .pv-head{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--border);background:rgba(255,255,255,.02)}
-  .pv-t{font-size:12px;font-weight:600;color:#f5f3ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
-  .pv-s{font-size:10.5px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
-  .pv-x{background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:15px;line-height:1;padding:2px 4px;font-family:inherit}
-  .pv-x:hover{color:var(--text)}
-  .pv-body{position:relative;height:300px;background:#0e1518}
-  .pv-body iframe{width:100%;height:100%;border:0;display:block}
-  .pv-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;
-          padding:22px;font-size:11.5px;color:var(--text-muted);line-height:1.6}
-  .pv-foot{padding:7px 12px;border-top:1px solid var(--border);font-size:10.5px;color:var(--text-muted)}
-  .pv-toggle{padding:7px 11px;font-size:12px;border-radius:8px;border:1px solid var(--border);
-             background:rgba(255,255,255,.04);color:var(--text-dim);cursor:pointer;font-family:inherit;white-space:nowrap}
-  .pv-toggle[aria-pressed="true"]{background:rgba(139,92,246,0.14);border-color:rgba(139,92,246,0.32);color:#ddd6fe}
-  @media(max-width:760px){.pv{display:none}}
+  .header{border-bottom:1px solid var(--border);padding:16px 22px;display:flex;align-items:center;
+          justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .hl{display:flex;align-items:center;gap:10px}
+  .logo{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#a78bfa,#6d28d9);
+        display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#04201c}
+  .header h1{font-size:16px;font-weight:600;letter-spacing:-0.02em}
+  .org{font-size:12px;color:var(--text-dim)}
+  .meta{font-size:11px;color:var(--text-muted)}
+  .lnk{font-size:11px;color:var(--text-dim);text-decoration:none;border:1px solid var(--border);
+       padding:5px 10px;border-radius:6px}
+  .lnk:hover{color:var(--text);border-color:var(--accent-border)}
+  /* .lnk was written for <a>; a <button> needs these or it falls back to the
+     browser's own grey face and system font */
+  button.lnk{font-family:inherit;cursor:pointer;line-height:1.55;
+             -webkit-appearance:none;appearance:none}
+
+  .shell{display:flex;align-items:flex-start}
+  .col{flex:1;min-width:0}
+  .controls{padding:15px 22px 9px;display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+  .sw{position:relative;flex:1 1 300px;min-width:200px}
+  .sw input{width:100%;padding:11px 12px 11px 35px;background:rgba(255,255,255,0.04);
+            border:1px solid rgba(255,255,255,0.09);border-radius:9px;color:var(--text);font-size:14px;outline:none}
+  .sw input:focus{border-color:var(--accent-border)}
+  .si{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:13px;opacity:0.35}
+  .kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:10px;color:var(--text-muted);
+       border:1px solid var(--border);border-radius:4px;padding:2px 5px}
+  select{padding:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);
+         border-radius:8px;color:var(--text);font-size:12px;outline:none;max-width:190px}
+  select option{background:#11201f}
+  .stats{padding:0 22px 11px;font-size:11px;color:var(--text-muted);display:flex;gap:14px;flex-wrap:wrap}
+  .dotk{width:6px;height:6px;border-radius:50%;display:inline-block;margin-right:4px;vertical-align:middle}
+
+  .list{padding:0 22px 48px;display:flex;flex-direction:column;gap:3px}
+  .card{background:var(--surface);border:1px solid transparent;border-radius:9px;padding:12px 14px}
+  .card:hover{background:rgba(45,212,191,0.045)}
+  .card.sel{border-color:var(--accent-border);background:var(--accent-soft)}
+  .ctop{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:12px;align-items:start}
+  .fname{font-size:14px;font-weight:600;color:#f0fdfa;text-decoration:none;letter-spacing:-0.01em;
+         display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+  .fname:hover{color:var(--accent);text-decoration:underline}
+  .fsub{font-size:11px;color:var(--text-muted);margin-top:3px}
+  .tag{display:inline-block;padding:3px 8px;background:var(--accent-soft);border:1px solid var(--accent-border);
+       border-radius:5px;font-size:10.5px;color:var(--tag);white-space:nowrap}
+  .time{font-size:11.5px;color:rgba(255,255,255,0.38);white-space:nowrap;padding-top:2px}
+  .sdot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-top:5px}
+
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .chip{display:inline-flex;align-items:center;gap:6px;cursor:pointer;max-width:100%;padding:5px 10px;border-radius:6px;
+        background:rgba(255,255,255,0.045);border:1px solid var(--border);cursor:pointer;
+        font-family:inherit;font-size:12px;color:var(--text);text-align:left;line-height:1.35}
+  .chip:hover{border-color:var(--accent-border);background:var(--accent-soft)}
+  .chip.on{border-color:var(--accent);background:var(--accent-soft);color:#ccfbf1}
+  .chip b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:460px}
+  /* The words are the link; the eye beside them is the only icon. */
+  .ctxt{display:inline-flex;align-items:center;gap:6px;min-width:0;color:inherit;text-decoration:none}
+  .chip mark{background:rgba(45,212,191,0.26);color:#ccfbf1;border-radius:2px;padding:0 1px}
+  .chip i{font-style:normal;font-size:10.5px;color:var(--text-muted);white-space:nowrap}
+  .ic{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex:0 0 22px;
+      border-radius:5px;border:1px solid transparent;background:none;color:var(--text-muted);
+      cursor:pointer;padding:0;font-family:inherit;text-decoration:none;vertical-align:middle}
+  .ic:hover{color:var(--accent);border-color:var(--accent-border);background:var(--accent-soft)}
+  .ic svg{display:block}
+  .fic{margin-left:4px}
+  .tixw{margin-top:8px;padding-top:8px;border-top:1px dashed var(--border)}
+  .tixh{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin-bottom:6px}
+  .tixc{display:flex;flex-wrap:wrap;gap:6px}
+  .tchip{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:4px 9px;border-radius:6px;
+         border:1px solid var(--border);background:rgba(96,165,250,0.06);font-size:11.5px;
+         color:var(--text-dim);text-decoration:none;line-height:1.5}
+  .tchip:hover{border-color:rgba(96,165,250,0.45);background:rgba(96,165,250,0.15);color:#dbeafe}
+  .tchip b{font-weight:600;color:#93c5fd;font-variant-numeric:tabular-nums;flex:0 0 auto}
+  .tchip u{text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:430px}
+  .tchip mark{background:rgba(96,165,250,0.3);color:#dbeafe;border-radius:2px;padding:0 1px}
+  .tdot{width:6px;height:6px;border-radius:50%;flex:0 0 6px}
+  .tcount{color:#93c5fd;cursor:pointer;border-bottom:1px dotted rgba(147,197,253,0.4)}
+  .more{background:none;border:none;color:var(--text-dim);font-size:11px;cursor:pointer;
+        font-family:inherit;padding:5px 4px;text-decoration:underline}
+  .more:hover{color:var(--accent)}
+  .weakbar{margin-top:10px;padding:11px;border-radius:9px;border:1px dashed var(--border);
+           background:none;color:var(--text-dim);font-family:inherit;font-size:12px;cursor:pointer}
+  .weakbar:hover{color:var(--text);border-color:var(--accent-border)}
+  .weakhead{margin:16px 0 4px;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted)}
+  .card.weak{opacity:.52}
+  .card.weak:hover{opacity:.9}
+  .weakish{color:var(--text-muted);font-style:italic}
+  .none{padding:46px 0;text-align:center;color:var(--text-muted);font-size:13px}
+
+  /* right panel */
+  .panel{flex:0 0 470px;max-width:470px;position:sticky;top:12px;height:calc(100vh - 86px);
+         margin:15px 18px 0 0;border:1px solid var(--accent-border);border-radius:12px;
+         background:#0b1114;display:none;flex-direction:column;overflow:hidden}
+  .panel.on{display:flex}
+  .ph{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-bottom:1px solid var(--border)}
+  .pt{font-size:13.5px;font-weight:600;color:#f0fdfa;line-height:1.35}
+  .pc{font-size:10.5px;color:var(--text-muted);margin-top:3px;line-height:1.5}
+  .px{background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:17px;line-height:1;
+      padding:0 2px;font-family:inherit}
+  .px:hover{color:var(--text)}
+  .pb{flex:1;position:relative;background:#0e1518;min-height:0}
+  .pb iframe{width:100%;height:100%;border:0;display:block}
+  .pmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;
+        padding:26px;font-size:11.5px;color:var(--text-muted);line-height:1.65}
+  .pa{display:flex;gap:7px;padding:10px 14px;border-top:1px solid var(--border);flex-wrap:wrap}
+  .pnote{font-size:11px;line-height:1.5;color:#fcd34d;background:rgba(245,158,11,0.1);
+         border-top:1px solid rgba(245,158,11,0.25);padding:8px 14px}
+  .pnote b{color:#fde68a;font-weight:600}
+  .pbtn{font-size:11.5px;padding:7px 12px;border-radius:7px;border:1px solid var(--border);
+        background:rgba(255,255,255,0.04);color:var(--text-dim);cursor:pointer;font-family:inherit;
+        text-decoration:none;white-space:nowrap}
+  .pbtn:hover{color:var(--tag);border-color:var(--accent-border);background:var(--accent-soft)}
+  .pbtn.main{color:var(--tag);border-color:var(--accent-border);background:var(--accent-soft)}
+
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(70px);background:#0f2b28;
+         border:1px solid var(--accent-border);color:var(--tag);font-size:12px;padding:9px 16px;border-radius:8px;
+         transition:transform .2s;pointer-events:none;z-index:60}
+  .toast.on{transform:translateX(-50%) translateY(0)}
+
+  @media(max-width:1180px){
+    .panel{position:fixed;inset:auto 12px 12px auto;width:430px;height:66vh;margin:0;z-index:40;
+           box-shadow:0 20px 60px rgba(0,0,0,.65)}
+  }
+  @media(max-width:760px){
+    .ctop{grid-template-columns:minmax(0,1fr) auto}
+    .ctop>.time,.ctop>.sdot{display:none}
+    .panel{left:12px;width:auto}
+    .kbd{display:none}
+  }
 </style>
 </head>
 <body>
 
 <div class="header">
-  <div class="header-left">
-    <div class="logo">F</div>
-    <h1>WorkInSync Figma Directory</h1>
+  <div class="hl">
+    <div class="logo">WIS</div>
+    <h1>WIS Figma Directory</h1>
     <span class="org">MoveInSync</span>
   </div>
-  <div class="header-right" style="display:flex;align-items:center;gap:10px">
+  <div class="hl">
     <span class="meta" id="metaInfo"></span>
-    <a href="../ets/" style="font-size:11px;color:var(--text-dim);text-decoration:none;border:1px solid var(--border);padding:5px 10px;border-radius:6px">ETS &rarr;</a>
-    <button id="cpl" type="button" style="font-size:11px;font-weight:500;color:#c4b5fd;background:rgba(167,139,250,0.15);cursor:pointer;border:1px solid rgba(167,139,250,0.5);padding:5px 10px;border-radius:6px;font-family:inherit;-webkit-appearance:none;appearance:none;line-height:1.55" title="Copy the link that includes the access key">Copy access link</button>
-    <a href="../" style="font-size:11px;color:var(--text-dim);text-decoration:none;border:1px solid var(--border);padding:5px 10px;border-radius:6px">All directories</a>
+    <a class="lnk" href="../ets/">ETS &rarr;</a>
+    <a class="lnk" href="../">All directories</a>
   </div>
 </div>
 
-<div id="mainContent"></div>
+<div class="shell">
+  <div class="col">
+    <div class="controls" id="controls"></div>
+    <div class="stats" id="stats"></div>
+    <div class="list" id="list"></div>
+  </div>
+  <aside class="panel" id="panel">
+    <div class="ph">
+      <div style="flex:1;min-width:0"><div class="pt" id="pt"></div><div class="pc" id="pc"></div></div>
+      <button class="px" id="px" title="Close">&times;</button>
+    </div>
+    <div class="pb" id="pb"></div>
+    <div id="pn"></div>
+    <div class="pa" id="pa"></div>
+  </aside>
+</div>
+
+<div class="toast" id="toast"></div>
 
 <script>
-const STALE_COLORS = {fresh:"#10b981",recent:"#60a5fa",aging:"#f59e0b",stale:"#ef4444"};
+"use strict";
 
-let state = { files: [], search: "", moduleFilter: "All", projectFilter: "All", sortBy: "lastModified", sortDir: "desc" };
+const STALE = {fresh:"#10b981",recent:"#60a5fa",aging:"#f59e0b",stale:"#ef4444"};
+const EMBED_HOST = "mis-figma-directory";
+const CHIP_LIMIT = 12;
+
+const EYE = '<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" ' +
+  'stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">' +
+  '<path d="M1.2 8S3.7 3.6 8 3.6 14.8 8 14.8 8 12.3 12.4 8 12.4 1.2 8 1.2 8z"/><circle cx="8" cy="8" r="1.9"/></svg>';
+
+const state = { files: [], q: "", module: "All", project: "All",
+                sort: "lastModified-desc", expanded: {}, tixOpen: {}, sel: null,
+                rows: [], showWeak: false, jira: false, jiraCount: 0,
+                vocab: null, syn: null, common: null, ex: [], hl: [], sortTouched: false };
+
+// Jira statuses collapse to four buckets for the dot on each ticket chip.
+const TSTAT = {
+  "done":"#10b981","done ":"#10b981","closed":"#10b981","ready for release":"#10b981",
+  "dev complete":"#34d399","waiting for qa":"#f59e0b","in qa review":"#f59e0b",
+  "in development":"#f59e0b","in progress":"#f59e0b",
+  "open":"#64748b","to do":"#64748b","ready for development":"#64748b",
+  "rejected":"#ef4444","cancelled":"#ef4444"
+};
+const tcol = s => TSTAT[String(s||"").trim().toLowerCase()] || "#64748b";
 
 /* ---------- access key ---------- */
 
@@ -148,312 +260,754 @@ async function openBlob(buf) {
   return gunzipJSON(plain);
 }
 
-function shareLink() {
-  const k = accessKey();
-  return location.origin + location.pathname + (k ? "#k=" + k : "");
-}
+
+
+/* ---------- load ---------- */
 
 // The index ships as a gzipped blob rather than readable JSON: it keeps the file
-// out of search-engine results and out of casual view in the repo. Falls back to
-// plain JSON so an older data file still works.
-async function fetchIndex(base) {
+// out of search-engine results and out of casual view in the repo.
+async function fetchIndex() {
   const bust = "?v=" + Date.now();
-  let res = await fetch(base + "figma-directory-data.bin" + bust);
+  let res = await fetch("figma-directory-data.bin" + bust);
   if (res.ok) return openBlob(await res.arrayBuffer());
-  res = await fetch(base + "figma-directory-data.json" + bust);
+  res = await fetch("figma-directory-data.json" + bust);
   if (!res.ok) throw new Error("HTTP " + res.status);
   return res.json();
 }
 
-async function loadData() {
-  // Relative path: works on GitHub Pages, Netlify, or a local folder.
-  // Cache-buster stops the CDN serving yesterday's index.
-  try {
-    state.files = await fetchIndex("");
-    const labels = state.files.reduce((n,f) => n + ((f.labels||[]).length), 0);
-    console.log("Loaded " + state.files.length + " files, " + labels + " labels");
-  } catch (e) {
-    console.error("Load error:", e);
-    if (e && e.code === "nokey" || e && e.code === "badkey") {
-      if (e.code === "badkey") { try { localStorage.removeItem(KEY_STORE); } catch (x) {} }
-      document.getElementById("mainContent").innerHTML =
-        '<div class="empty"><div class="empty-icon">\ud83d\udd12</div>' +
-        '<div style="font-size:15px;color:rgba(255,255,255,0.5);margin-bottom:6px">' +
-        (e.code === "nokey" ? "Access link needed" : "That link no longer works") + '</div>' +
-        '<div style="font-size:13px;color:var(--text-muted);max-width:430px;margin:0 auto;line-height:1.6">' +
-        (e.code === "nokey"
-          ? "Open this directory with the access link your team shares \u2014 the one ending in #k=\u2026 . " +
-            "Paste the whole thing, including everything after the #."
-          : "That access key does not open this directory. It may have been rotated \u2014 " +
-            "ask whoever shares the link for the current one.") + '</div></div>';
-      return;
-    }
-    document.getElementById("mainContent").innerHTML =
-      '<div class="empty"><div class="empty-icon">\u26a0\ufe0f</div>' +
-      '<div style="font-size:15px;color:rgba(255,255,255,0.5);margin-bottom:6px">Could not load the index</div>' +
-      '<div style="font-size:13px;color:var(--text-muted);max-width:420px;margin:0 auto">' + e.message +
-      '<br><br>figma-directory-data.bin must sit next to this page.</div></div>';
-    return;
+// The Jira cross-reference is a second, optional blob. It is fetched after the
+// directory has already painted, so a missing or failed file costs nothing.
+async function fetchBlob(stem) {
+  const bust = "?v=" + Date.now();
+  let res = await fetch(stem + ".bin" + bust);
+  if (res.ok) return openBlob(await res.arrayBuffer());
+  res = await fetch(stem + ".json" + bust);
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  return res.json();
+}
+
+async function loadJira() {
+  let d;
+  try { d = await fetchBlob("jira-index"); }
+  catch (e) { return; }                       // no cross-reference published: carry on
+  const byKey = d && d.files;
+  if (!byKey) return;
+  const base = d.base || "";
+  let n = 0;
+  const seen = {};
+  for (const f of state.files) {
+    const rec = byKey[f.id];
+    const tx = (rec && rec.tickets) || [];
+    for (const t of tx) if (!t.u && base) t.u = base + t.k;
+    f._tx = tx;
+    for (const t of tx) t._n = nrm((t.k || "") + " " + (t.t || "") + " " + (t.s || ""));
+    f._ts = tx.map(t => t._n).join(" | ");
+    for (const t of tx) if (!seen[t.k]) { seen[t.k] = 1; n++; }
   }
+  for (const f of state.files) for (const t of (f._tx || [])) for (const w of toks(t.t || "")) state.vocab.push(w);
+  state.vocab = [...new Set(state.vocab)];
+  expCache.clear();
+  state.jira = true;
+  state.jiraCount = n;
+  setQuery(state.q);
+  const mi = document.getElementById("metaInfo");
+  if (mi && mi.textContent.indexOf("Jira") === -1)
+    mi.textContent += " \u00b7 " + n.toLocaleString() + " Jira tickets";
+  renderList();
+}
+
+async function load() {
+  try {
+    state.files = await fetchIndex();
+  } catch (e) {
+    if (e && e.code === "nokey")
+      return fail("This copy is encrypted",
+        "The published data is sealed but this page has no key. Remove the " +
+        "<code>SITE_KEY</code> secret and re-run the index workflow to publish it unsealed.");
+    if (e && e.code === "badkey") {
+      try { localStorage.removeItem(KEY_STORE); } catch (x) {}
+      return fail("Stored key is stale",
+        "This browser remembered an old key. It has been cleared — reload the page.");
+    }
+    return fail("Could not load the index",
+      "<code>figma-directory-data.bin</code> must sit next to this page. If the directory has not been " +
+      "indexed yet, run the <b>Refresh Figma index</b> workflow in the repo's Actions tab." +
+      "<br><br><span style='opacity:.6'>" + esc(e.message) + "</span>");
+  }
+  if (!Array.isArray(state.files) || !state.files.length)
+    return fail("Nothing indexed yet",
+      "Add Figma folder links to <code>WIS/figma-directory-config.json</code> and commit.");
+
+  // Normalise once, here, rather than on every keystroke. This is also what
+  // makes the looser matching affordable: searching is then pure comparison.
+  const vocab = new Set(), df = new Map();
+  for (const f of state.files) {
+    f._pn = {};
+    for (const p of (f.pagesData || [])) f._pn[p.id] = p.name;
+    f._n   = nrm(f.name);
+    f._tag = nrm((f.module || "") + " " + (f.projectName || ""));
+    f._lab = (f.labels || []).map(l => nrm(l.t + " " + (f._pn[l.p] || "")));
+    f._pg  = (f.pagesData || []).map(p => nrm(p.name));
+    // everything this file is NAMED after, in one string: lets a two-word query
+    // land when the words sit on different screens ("panic" here, "button" there)
+    f._all = f._n + " " + f._tag + " " + f._lab.join(" ") + " " + f._pg.join(" ");
+    // every word found inside the designs: real evidence, but the weakest we have
+    f._txt = nrm((f.searchText || "") + " " + (f.words || []).join(" "));
+    const here = new Set();
+    for (const t of toks(f.name)) { vocab.add(t); here.add(t); }
+    for (const t of toks(f._tag)) { vocab.add(t); here.add(t); }
+    for (const l of (f.labels || [])) for (const t of toks(l.t)) { vocab.add(t); here.add(t); }
+    for (const p of (f.pagesData || [])) for (const t of toks(p.name)) { vocab.add(t); here.add(t); }
+    for (const t of here) df.set(t, (df.get(t) || 0) + 1);
+  }
+  state.vocab = [...vocab];
+  // How ordinary is each word? "button", "view" and "screen" sit in almost every
+  // file and say nothing about what you are looking for, so they are allowed to
+  // be absent. Anything distinctive still has to be there.
+  state.common = new Set();
+  for (const [t, n] of df) if (n / state.files.length > 0.35) state.common.add(t);
+  buildSyn(null);
+  expCache.clear();
+  setQuery(state.q);
   render();
+  loadSyn();
+  loadJira();
 }
 
-
-let pvRows = [];
-
-const EYE = '<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" ' +
-  'stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">' +
-  '<path d="M1.2 8S3.7 3.6 8 3.6 14.8 8 14.8 8 12.3 12.4 8 12.4 1.2 8 1.2 8z"/><circle cx="8" cy="8" r="1.9"/></svg>';
-const EXT = '<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" ' +
-  'stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">' +
-  '<path d="M9.5 2.2H13.8V6.5"/><path d="M13.8 2.2 7.4 8.6"/>' +
-  '<path d="M11.6 9.4v3.5a1 1 0 0 1-1 1h-7.4a1 1 0 0 1-1-1V5.5a1 1 0 0 1 1-1h3.5"/></svg>';
-
-/* ---------- floating preview ---------- */
-// One reused panel showing a single Figma frame. The embed respects each viewer's
-// own Figma permissions, so nothing here exposes a design to someone without access.
-const PV_HOST = "mis-figma-directory";
-let pvTimer = null, pvCur = -1, pvHideTimer = null;
-
-function pvOn() {
-  try { return localStorage.getItem("figdir.preview") !== "off"; } catch { return true; }
-}
-function pvSet(v) {
-  try { localStorage.setItem("figdir.preview", v ? "on" : "off"); } catch {}
+function fail(title, body) {
+  document.getElementById("list").innerHTML =
+    '<div class="none" style="padding:70px 20px"><div style="font-size:15px;color:rgba(255,255,255,.6);margin-bottom:9px">' +
+    title + '</div><div style="max-width:470px;margin:0 auto;line-height:1.65">' + body + '</div></div>';
 }
 
-function pvEl() {
-  let el = document.getElementById("pv");
-  if (el) return el;
-  el = document.createElement("div");
-  el.id = "pv";
-  el.className = "pv";
-  el.innerHTML =
-    '<div class="pv-head"><div style="min-width:0;flex:1">' +
-      '<div class="pv-t" id="pvT"></div><div class="pv-s" id="pvS"></div>' +
-    '</div><button class="pv-x" id="pvX" title="Hide preview">×</button></div>' +
-    '<div class="pv-body" id="pvB"></div>' +
-    '<div class="pv-foot">Live from Figma · sign in to Figma if it stays blank</div>';
-  document.body.appendChild(el);
+/* ---------- helpers ---------- */
 
-  el.querySelector("#pvX").addEventListener("click", () => { pvSet(false); pvHide(); });
-  return el;
+function esc(t){return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+// Words that mean the same thing around here. Searching any word in a group
+// finds the others, so "drunk test" reaches "Sobriety Check" even though the
+// word "drunk" appears nowhere in Figma.
+//
+// To add your own: edit synonyms.json at the top of the repo - one array per
+// group, any order, no code involved. It is merged with this list at load, and
+// a missing or broken file simply leaves this list in charge.
+const SYN = [
+  ["sobriety","drunk","alcohol","breath","breathalyser","breathalyzer","intoxicated","inebriated"],
+  ["noshow","absent","absence","missed","nonboarding"],
+  ["sos","panic","emergency","distress","alarm","help"],
+  ["safety","security","guard","escort","marshal","frisking","bodyguard"],
+  ["cab","taxi","car","vehicle","fleet"],
+  ["trip","ride","journey","travel","commute"],
+  ["driver","chauffeur","cabbie","pilot"],
+  ["vendor","supplier","transporter","operator","partner"],
+  ["employee","staff","rider","passenger","commuter","colleague"],
+  ["schedule","roster","rostering","timetable","shift","timing"],
+  ["cancel","cancellation","abort","revoke","withdraw"],
+  ["approval","approve","authorise","authorize","consent","signoff","sanction"],
+  ["ticket","complaint","grievance","escalation","issue"],
+  ["invoice","billing","bill","invoicing","payment","settlement"],
+  ["fare","fee","cost","price","charge","tariff","rate"],
+  ["reimbursement","claim","expense","refund"],
+  ["meal","cafeteria","catering","canteen","food","lunch","pantry"],
+  ["desk","workstation","hotdesk","seat","cubicle"],
+  ["meeting","conference","huddle","boardroom"],
+  ["visitor","guest","invitee","walkin"],
+  ["otp","passcode","pin","verification","code"],
+  ["login","signin","authentication","auth","signon"],
+  ["logout","signout"],
+  ["geofence","geofencing","boundary","perimeter","zone"],
+  ["eta","arrival","etd","departure"],
+  ["pickup","boarding","onboard","board"],
+  ["drop","dropoff","alight","destination"],
+  ["route","routing","path","itinerary"],
+  ["stop","halt","nodal","landmark"],
+  ["bgv","kyc","screening","verification","vetting"],
+  ["speeding","overspeed","overspeeding","rash","harsh"],
+  ["fatigue","drowsy","drowsiness","tired"],
+  ["accessibility","wheelchair","a11y","inclusive"],
+  ["leave","timeoff","vacation","holiday","pto"],
+  ["attendance","presence","checkin","checkout","punch"],
+  ["carpool","vanpool","pooling","rideshare","sharing"],
+  ["adhoc","ondemand","spot","unplanned"],
+  ["feedback","rating","review","survey","nps"],
+  ["notification","alert","reminder","push","toast"],
+  ["dashboard","analytics","report","reporting","insights","metrics"],
+  ["upload","import","bulk"],
+  ["download","export"],
+  ["delete","remove","deactivate","deregister"],
+  ["edit","modify","update","change","amend"],
+  ["search","filter","find","lookup"],
+  ["profile","account","settings","preferences"],
+  ["map","tracking","track","live","gps","location"],
+  ["toll","fastag"],
+  ["fuel","mileage","diesel","petrol"],
+  ["compliance","audit","policy","regulation","governance"],
+  ["check","test","validate","validation","verify","analyser","analyzer","scan"],
+  ["female","women","woman","ladies"],
+  ["office","workplace","campus","site","premises"],
+  ["parking","park","bay","slot"]
+];
+
+function buildSyn(extra) {
+  const groups = SYN.concat(Array.isArray(extra) ? extra : []);
+  const m = new Map();
+  for (const g of groups) {
+    const words = (g || []).map(x => nrm(x)).filter(Boolean);
+    for (const w of words) {
+      if (!m.has(w)) m.set(w, new Set());
+      for (const o of words) if (o !== w) m.get(w).add(o);
+    }
+  }
+  state.syn = m;
 }
 
-function pvHide() {
-  clearTimeout(pvTimer);
-  const el = document.getElementById("pv");
-  if (el) { el.classList.remove("on"); el.querySelector("#pvB").innerHTML = ""; }
-  pvCur = -1;
+// Optional and entirely non-blocking: if synonyms.json is not there, or is not
+// valid JSON, the built-in list stands and nothing is said about it.
+async function loadSyn() {
+  let extra = null;
+  try {
+    const r = await fetch("../synonyms.json?v=" + Date.now());
+    if (r.ok) { const d = await r.json(); extra = Array.isArray(d) ? d : (d && d.groups); }
+  } catch (e) {}
+  buildSyn(extra);
+  expCache.clear();
+  setQuery(state.q);
+  if (state.files && state.files.length) renderList();
 }
 
-function pvShow(i) {
-  if (!pvOn()) return;
-  const f = pvRows[i];
-  if (!f) return;
-  const first = (f.labels || [])[0];
-  const s = { t: f.name, fileName: f.projectName || "", page: first ? first.t : "",
-              fileId: f.id,
-              // the section the heading titles, else its page - never the heading itself
-              nodeId: first ? (first.c || first.p || first.id) : "" };
-  clearTimeout(pvHideTimer);
-  if (pvCur === i) return;
-  pvCur = i;
+/* ---------- search ---------- */
+//
+// Three things matter, in this order. A file whose own name is what you typed
+// must come first. Near-spellings should still be found. And neither may drag
+// in results that have nothing to do with the query.
+//
+// The shape: normalise everything once at load; expand each query word to the
+// near-spellings that actually exist in this index; score every file; sort by
+// that score. Exact evidence always outscores fuzzy evidence, so the fuzziness
+// can never push a real match down the page.
 
-  const el = pvEl();
-  el.querySelector("#pvT").textContent = s.t;
-  el.querySelector("#pvS").textContent = s.fileName + (s.page ? " · " + s.page : "");
-  const body = el.querySelector("#pvB");
-  body.innerHTML = '<div class="pv-msg">Loading the frame from Figma…</div>';
-  el.classList.add("on");
+function nrm(s) {
+  return String(s == null ? "" : s).toLowerCase()
+    .normalize("NFD").replace(/[̀-ͯ]/g, "")    // café -> cafe
+    .replace(/[^a-z0-9]+/g, " ").trim();
+}
+function toks(s) { const n = nrm(s); return n ? n.split(" ") : []; }
 
-  if (!s.nodeId) { body.innerHTML = '<div class="pv-msg">No frame id on this screen — re-index the file.</div>'; return; }
-
-  // A fresh iframe each time: swapping src on one pollutes browser history.
-  const ifr = document.createElement("iframe");
-  ifr.loading = "lazy";
-  ifr.allowFullscreen = true;
-  ifr.referrerPolicy = "no-referrer-when-downgrade";
-  ifr.src = "https://embed.figma.com/design/" + s.fileId +
-          "?node-id=" + String(s.nodeId).replace(/:/g, "-") +
-          "&embed-host=" + PV_HOST + "&theme=dark&footer=false&page-selector=false";
-  ifr.addEventListener("load", () => { const m = body.querySelector(".pv-msg"); if (m) m.remove(); });
-  body.appendChild(ifr);
+// Just enough stemming to join "bookings" to "booking", without turning
+// "address" into "addres".
+function stem(t) {
+  let r = t;
+  if (t.length > 5 && t.endsWith("ies")) return t.slice(0, -3) + "y";
+  else if (t.length > 5 && t.endsWith("ing")) r = t.slice(0, -3);
+  else if (t.length > 4 && t.endsWith("ed"))  r = t.slice(0, -2);
+  else if (t.length > 4 && t.endsWith("es"))  r = t.slice(0, -2);
+  else if (t.length > 3 && t.endsWith("s") && !t.endsWith("ss")) r = t.slice(0, -1);
+  // "cancelled" -> "cancell" -> "cancel"; "booking" -> "book" is left alone
+  if (r !== t && r.length > 3 && r[r.length - 1] === r[r.length - 2] && !"aeiou".includes(r[r.length - 1]))
+    r = r.slice(0, -1);
+  return r;
 }
 
-function pvQueue(i) {
-  if (!pvOn()) return;
-  clearTimeout(pvTimer);
-  pvTimer = setTimeout(() => pvShow(i), 420);   // don't fire while skimming
+// Bounded edit distance: gives up the moment it cannot come in under the limit,
+// which is what makes it affordable across thousands of words.
+function within(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev = new Array(b.length + 1), cur = new Array(b.length + 1),
+      prev2 = new Array(b.length + 1);
+  for (let j = 0; j <= b.length; j++) prev[j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    cur[0] = i;
+    let best = cur[0];
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1,
+                        prev[j - 1] + (a.charCodeAt(i - 1) === b.charCodeAt(j - 1) ? 0 : 1));
+      // a swapped pair of letters is one slip of the fingers, not two edits
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1])
+        cur[j] = Math.min(cur[j], prev2[j - 2] + 1);
+      if (cur[j] < best) best = cur[j];
+    }
+    if (best > max) return max + 1;
+    const t = prev2; prev2 = prev; prev = cur; cur = t;
+  }
+  return prev[b.length];
 }
 
-document.addEventListener("click", e => {
-  const pv = e.target.closest("[data-pv]");
-  if (pv) { e.preventDefault(); pvShow(Number(pv.dataset.i)); return; }
-  if (e.target.closest(".pv") || e.target.closest("a") || e.target.closest("[onclick]")) return;
-  const row = e.target.closest(".file-row");
-  if (row && row.dataset.i !== undefined) pvShow(Number(row.dataset.i));
-});
-
-function timeAgo(d) {
-  if (!d) return "Unknown";
-  const dt = new Date(d);
-  if (isNaN(dt)) return d;
-  const days = Math.floor((Date.now() - dt) / 86400000);
-  if (days < 0) return "Future"; if (days === 0) return "Today"; if (days === 1) return "Yesterday";
-  if (days < 7) return days+"d ago"; if (days < 30) return Math.floor(days/7)+"w ago";
-  if (days < 365) return Math.floor(days/30)+"mo ago"; return Math.floor(days/365)+"y ago";
+// A query word becomes itself, its stem, and any near-spellings present in the
+// index. Near-spellings are only sought when the word appears nowhere as typed,
+// so a word that genuinely exists is never diluted by lookalikes.
+const expCache = new Map();
+function expand(t) {
+  const hit = expCache.get(t);
+  if (hit) return hit;
+  const e = { t: t, stem: stem(t), rel: [], fuzzy: [],
+              common: !!(state.common && state.common.has(t)) };
+  expCache.set(t, e);
+  if (state.syn) {
+    const g = state.syn.get(t) || state.syn.get(stem(t));
+    if (g) e.rel = [...g];
+  }
+  if (t.length < 4 || !state.vocab) return e;
+  for (const v of state.vocab) if (v.indexOf(t) !== -1) return e;     // really there
+  if (e.stem !== t && e.stem.length > 3)
+    for (const v of state.vocab) if (v.indexOf(e.stem) !== -1) return e;   // its stem is
+  const max = t.length >= 7 ? 2 : 1;
+  for (const v of state.vocab) {
+    if (v.length < 3) continue;
+    if (within(t, v, max) <= max) { e.fuzzy.push(v); if (e.fuzzy.length >= 10) break; }
+  }
+  return e;
 }
 
-function staleness(d) {
-  if (!d) return "stale";
-  const dt = new Date(d);
-  if (isNaN(dt)) return "stale";
-  const days = Math.floor((Date.now() - dt) / 86400000);
-  if (days < 30) return "fresh"; if (days < 90) return "recent"; if (days < 180) return "aging"; return "stale";
+// 1 = the word is there as typed. 0.8 = its stem is. 0.3 = only a near-spelling.
+function strength(hay, e) {
+  if (!hay) return 0;
+  if (hay.indexOf(e.t) !== -1) return 1;
+  if (e.stem !== e.t && e.stem.length > 2 && hay.indexOf(e.stem) !== -1) return 0.8;
+  // a synonym is a deliberate statement about meaning, so it is trusted well
+  // above a guessed spelling - but still never above the word itself
+  for (let i = 0; i < e.rel.length; i++) if (hay.indexOf(e.rel[i]) !== -1) return 0.55;
+  for (let i = 0; i < e.fuzzy.length; i++) if (hay.indexOf(e.fuzzy[i]) !== -1) return 0.3;
+  return 0;
+}
+// Every word must be accounted for. That is the accuracy floor: looser matching
+// widens what counts as a word, never how many of them may be missing.
+function allTerms(hay, ex) {
+  let m = 1, matched = 0;
+  for (let i = 0; i < ex.length; i++) {
+    const s = strength(hay, ex[i]);
+    if (s) { matched++; if (s < m) m = s; continue; }
+    if (!ex[i].common) return 0;      // a distinctive word is missing: not a match
+  }
+  return matched ? m : 0;             // every word was ordinary and none were here
 }
 
-function openNode(fileId, nodeId) {
-  if (!nodeId) { alert("This label has no node id. Re-index the file."); return; }
-  // Figma deep links use dashes in node ids
-  const url = "https://www.figma.com/design/" + fileId + "?node-id=" + String(nodeId).replace(/:/g, "-");
-  window.open(url, "_blank", "noopener");
+function setQuery(q) {
+  state.q = q;
+  state.ex = toks(q).map(expand);
+  const hl = [];
+  for (const e of state.ex) {
+    hl.push(e.t);
+    if (e.stem !== e.t && e.stem.length > 2) hl.push(e.stem);
+    for (const v of e.rel) hl.push(v);
+    for (const v of e.fuzzy) hl.push(v);
+  }
+  state.hl = hl;
+}
+function terms() { return state.hl || []; }
+
+function mark(text, ts) {
+  let out = esc(text);
+  for (const t of ts) {
+    const safe = t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    out = out.replace(new RegExp("(" + safe + ")(?![^<]*>)", "ig"), "<mark>$1</mark>");
+  }
+  return out;
 }
 
-// Split the query into terms; a record matches only if it contains ALL of them.
-function terms(q) {
-  return (q || "").toLowerCase().split(/\s+/).filter(t => t.length > 0);
-}
-function matchesAll(haystack, ts) {
-  const h = (haystack || "").toLowerCase();
-  return ts.every(t => h.includes(t));
+function figmaUrl(fileId, nodeId, dev) {
+  let u = "https://www.figma.com/design/" + fileId;
+  if (nodeId) u += "?node-id=" + String(nodeId).replace(/:/g, "-");
+  if (dev) u += (nodeId ? "&" : "?") + "m=dev";
+  return u;
 }
 
-function getFiltered() {
-  const q = state.search.toLowerCase();
-  return state.files.filter(f => {
-    const ts = terms(q);
-    const ms = !ts.length
-      || matchesAll(f.searchText, ts)
-      || matchesAll((f.module || "") + " " + (f.projectName || ""), ts);
-    const mm = state.moduleFilter === "All" || f.module === state.moduleFilter;
-    const mp = state.projectFilter === "All" || f.projectName === state.projectFilter;
-    return ms && mm && mp;
-  }).sort((a,b) => {
+function timeAgo(d){
+  if(!d) return "Unknown";
+  const dt=new Date(d); if(isNaN(dt)) return d;
+  const n=Math.floor((Date.now()-dt)/86400000);
+  if(n<0) return "Future"; if(n===0) return "Today"; if(n===1) return "Yesterday";
+  if(n<7) return n+"d ago"; if(n<30) return Math.floor(n/7)+"w ago";
+  if(n<365) return Math.floor(n/30)+"mo ago"; return Math.floor(n/365)+"y ago";
+}
+function staleness(d){
+  if(!d) return "stale";
+  const dt=new Date(d); if(isNaN(dt)) return "stale";
+  const n=Math.floor((Date.now()-dt)/86400000);
+  if(n<30) return "fresh"; if(n<90) return "recent"; if(n<180) return "aging"; return "stale";
+}
+
+let toastT;
+function toast(m){
+  const el=document.getElementById("toast");
+  el.textContent=m; el.classList.add("on");
+  clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove("on"),1600);
+}
+
+/* ---------- filtering: files first, matching screens clustered under each ---------- */
+
+function build() {
+  const ex = state.ex || [], q = nrm(state.q), out = [];
+  const qre = q ? new RegExp("\\b" + q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")) : null;
+  const now = Date.now();
+
+  for (const f of state.files) {
+    if (state.module !== "All" && f.module !== state.module) continue;
+    if (state.project !== "All" && f.projectName !== state.project) continue;
+    if (!ex.length) { out.push({ f, hits: [], tix: [], score: 0, weak: false, fuzzy: false }); continue; }
+
+    let score = 0, strong = false, fuzzy = false;
+
+    // --- the file's own name: the strongest signal there is ---
+    const ns = allTerms(f._n, ex);
+    if (ns) {
+      let s = f._n === q            ? 1000      // searched "rentlz", the file IS Rentlz
+            : f._n.indexOf(q) === 0 ?  640      // name starts with it
+            : (qre && qre.test(f._n)) ? 540     // starts a word inside the name
+            : f._n.indexOf(q) !== -1 ? 420      // appears somewhere in the name
+            :                          300;     // all the words are there, scattered
+      // a short name mostly taken up by the query beats a long one merely containing it
+      s += Math.round(140 * Math.min(1, q.length / Math.max(f._n.length, 1)));
+      score += s * ns;
+      strong = true; if (ns < 1) fuzzy = true;
+    }
+
+    // --- module / project ---
+    const gs = allTerms(f._tag, ex);
+    if (gs) { score += 120 * gs; strong = true; if (gs < 1) fuzzy = true; }
+
+    // --- screens ---
+    const hits = [];
+    let best = 0, exactLabel = false;
+    for (let i = 0; i < f._lab.length; i++) {
+      const s = allTerms(f._lab[i], ex);
+      if (!s) continue;
+      hits.push(f.labels[i]);
+      if (s > best) best = s;
+      if (s === 1 && f._lab[i] === q) exactLabel = true;
+    }
+    if (hits.length) {
+      // more matching screens is better, but with sharply diminishing returns:
+      // one precisely-named screen should beat forty incidental ones
+      score += (210 + 26 * Math.min(hits.length, 8)) * best;
+      if (exactLabel) score += 170;
+      strong = true; if (best < 1) fuzzy = true;
+    }
+
+    // --- a page whose own name matches, when no screen inside it did ---
+    let shown = hits;
+    if (!hits.length) {
+      const pg = [];
+      for (let i = 0; i < f._pg.length; i++) {
+        const s = allTerms(f._pg[i], ex);
+        if (s) { pg.push({ t: f.pagesData[i].name, id: f.pagesData[i].id, p: f.pagesData[i].id, _page: true });
+                 if (s < 1) fuzzy = true; }
+      }
+      if (pg.length) { score += 160; strong = true; shown = pg; }
+    }
+
+    // --- Jira ---
+    let tix = [];
+    if (state.jira && f._ts && allTerms(f._ts, ex)) {
+      tix = (f._tx || []).filter(t => allTerms(t._n || "", ex));
+      if (tix.length) { score += 90 + 12 * Math.min(tix.length, 6); strong = true; }
+    }
+
+    // --- the words are all here, just not in one place ---
+    if (!strong) {
+      const s = allTerms(f._all, ex);
+      if (s) { score += 130 * s; strong = true; if (s < 1) fuzzy = true; }
+    }
+
+    // --- words inside the designs: real, but the weakest evidence there is ---
+    let weak = false;
+    if (!strong) {
+      const s = allTerms(f._txt, ex);
+      if (!s) continue;                       // nothing anywhere: not a result
+      score += 30 * s; weak = true; if (s < 1) fuzzy = true;
+    }
+
+    // recency only ever breaks a tie
+    const age = (now - new Date(f.lastModified || 0).getTime()) / 86400000;
+    score += Math.max(0, 14 - age / 26);
+
+    out.push({ f, hits: shown, tix, score, weak, fuzzy });
+  }
+
+  // "Best match" means nothing without a query; fall back to newest first.
+  let [by, dir] = state.sort.split("-");
+  if (by === "relevance" && !ex.length) { by = "lastModified"; dir = "desc"; }
+  const byScore = ex.length && (by === "relevance" || !state.sortTouched);
+  out.sort((a, b) => {
+    if (byScore) {
+      if (b.score !== a.score) return b.score - a.score;
+      return (b.f.lastModified || "").localeCompare(a.f.lastModified || "");
+    }
+    // an explicitly chosen sort still keeps real matches above text-only ones
+    if (ex.length && a.weak !== b.weak) return a.weak ? 1 : -1;
     let c = 0;
-    if (state.sortBy === "lastModified") c = new Date(a.lastModified||0) - new Date(b.lastModified||0);
-    else if (state.sortBy === "name") c = (a.name||"").localeCompare(b.name||"");
-    else if (state.sortBy === "project") c = (a.projectName||"").localeCompare(b.projectName||"");
-    else if (state.sortBy === "module") c = (a.module||"").localeCompare(b.module||"");
-    return state.sortDir === "desc" ? -c : c;
+    if (by === "matches") c = a.hits.length - b.hits.length;
+    else if (by === "lastModified") c = new Date(a.f.lastModified||0) - new Date(b.f.lastModified||0);
+    else if (by === "name") c = (a.f.name||"").localeCompare(b.f.name||"");
+    else if (by === "module") c = (a.f.module||"").localeCompare(b.f.module||"");
+    return dir === "desc" ? -c : c;
   });
+  return out;
 }
+
+/* ---------- render ---------- */
 
 function render() {
-  if (state.files.length === 0) {
-    document.getElementById("mainContent").innerHTML = '<div class="empty"><div class="empty-icon">📁</div><div style="font-size:15px;color:rgba(255,255,255,0.5)">No files</div></div>';
-    return;
-  }
+  const mods = [...new Set(state.files.map(f=>f.module).filter(Boolean))].sort();
+  const projs = [...new Set(state.files.map(f=>f.projectName).filter(Boolean))].sort();
 
-  const modules = [...new Set(state.files.map(f=>f.module))].sort();
-  const projects = [...new Set(state.files.map(f=>f.projectName).filter(Boolean))].sort();
+  let h = '<div class="sw"><span class="si">&#128269;</span>' +
+    '<input id="q" type="text" autocomplete="off" spellcheck="false" ' +
+    'placeholder="Search screens, pages, files, Jira tickets…" value="' + esc(state.q) + '">' +
+    '<span class="kbd">⌘K</span></div>';
+  h += '<select id="mod"><option value="All">All modules</option>' +
+    mods.map(m=>'<option value="'+esc(m)+'"'+(state.module===m?' selected':'')+'>'+esc(m)+'</option>').join('') + '</select>';
+  h += '<select id="proj"><option value="All">All projects</option>' +
+    projs.map(p=>'<option value="'+esc(p)+'"'+(state.project===p?' selected':'')+'>'+esc(p)+'</option>').join('') + '</select>';
+  // While searching, relevance is the default and is shown as selected, so the
+  // control never claims to be sorting by date when it is not.
+  const sortNow = (state.ex.length && !state.sortTouched) ? "relevance-desc" : state.sort;
+  h += '<select id="sort">' + [["relevance-desc","Best match"],["lastModified-desc","Latest first"],
+    ["lastModified-asc","Oldest first"],["name-asc","Name A→Z"],
+    ["matches-desc","Most matches"],["module-asc","Module A→Z"]]
+    .map(([v,l])=>'<option value="'+v+'"'+(sortNow===v?' selected':'')+'>'+l+'</option>').join('') + '</select>';
 
-  let h = '<div class="filters">';
-  h += '<div class="search-wrap"><span class="search-icon">🔍</span><input id="searchInput" type="text" placeholder="Search titles, sections, pages, files\u2026  \u2318K" value="'+(state.search||"")+'" oninput="state.search=this.value;renderList()"></div>';
-  h += '<select id="moduleSelect" onchange="state.moduleFilter=this.value;renderList()"><option value="All">All Modules</option>';
-  for (const m of modules) h += '<option value="'+m+'"'+(state.moduleFilter===m?' selected':'')+'>'+m+'</option>';
-  h += '</select>';
-  h += '<select id="projectSelect" onchange="state.projectFilter=this.value;renderList()"><option value="All">All Projects</option>';
-  for (const p of projects) h += '<option value="'+p.replace(/"/g,'&quot;')+'"'+(state.projectFilter===p?' selected':'')+'>'+p+'</option>';
-  h += '</select>';
-  h += '<select id="sortSelect" onchange="var v=this.value.split(\'-\');state.sortBy=v[0];state.sortDir=v[1];renderList()">';
-  for (const [val,label] of [["lastModified-desc","Latest first"],["lastModified-asc","Oldest first"],["name-asc","Name A→Z"],["name-desc","Name Z→A"],["module-asc","Module A→Z"]]) {
-    h += '<option value="'+val+'"'+(state.sortBy+'-'+state.sortDir===val?' selected':'')+'>'+label+'</option>';
-  }
-  h += '</select></div>';
+  document.getElementById("controls").innerHTML = h;
+  document.getElementById("metaInfo").textContent =
+    state.files.length + " files · " +
+    state.files.reduce((n,f)=>n+(f.labels||[]).length,0).toLocaleString() + " screens";
 
-  h += '<div class="stats"><span id="filterCount"></span><span><span class="dot" style="background:var(--fresh)"></span>Fresh (&lt;30d)</span><span><span class="dot" style="background:var(--recent)"></span>Recent (1-3mo)</span><span><span class="dot" style="background:var(--aging)"></span>Aging (3-6mo)</span><span><span class="dot" style="background:var(--stale)"></span>Stale (6mo+)</span></div>';
-
-  h += '<div class="file-list" id="fileList"></div>';
-
-  document.getElementById("mainContent").innerHTML = h;
-  document.getElementById("metaInfo").textContent = state.files.length + " files";
-  
-  renderList();
-  
-  document.addEventListener("keydown", e => {
-    if ((e.metaKey||e.ctrlKey) && e.key === "k") { e.preventDefault(); document.getElementById("searchInput")?.focus(); }
+  const q = document.getElementById("q");
+  q.addEventListener("input", e => { setQuery(e.target.value); state.expanded = {}; state.tixOpen = {}; state.showWeak = false; renderList(); });
+  document.getElementById("mod").addEventListener("change", e => { state.module = e.target.value; renderList(); });
+  document.getElementById("proj").addEventListener("change", e => { state.project = e.target.value; renderList(); });
+  document.getElementById("sort").addEventListener("change", e => {
+    state.sort = e.target.value;
+    // Picking anything other than Best match means the person wants that order
+    // kept, even mid-search.
+    state.sortTouched = e.target.value !== "relevance-desc";
+    renderList();
   });
+
+  renderList();
+  q.focus();
 }
 
 function renderList() {
-  const filtered = getFiltered();
-  const el = document.getElementById("fileList");
-  const statsEl = document.getElementById("filterCount");
-  
-  if (!el) return;
-  
-  if (statsEl) statsEl.textContent = filtered.length + ' of ' + state.files.length + ' files';
-  
-  if (filtered.length === 0) { el.innerHTML = '<div class="no-results">No files match.</div>'; return; }
+  const all = build();
+  state.rows = all;
+  const ts = terms();
+  // keep the sort control honest about what it is actually doing
+  const sel = document.getElementById("sort");
+  if (sel) sel.value = ts.length
+    ? (state.sortTouched ? state.sort : "relevance-desc")
+    : (state.sort === "relevance-desc" ? "lastModified-desc" : state.sort);
+  const weakCount = all.filter(r => r.weak).length;
+  // the text-only tier is kept out of the way unless asked for: a common word can
+  // appear in almost every file and would bury the real matches
+  const rows = (ts.length && !state.showWeak) ? all.filter(r => !r.weak) : all;
+  const totalHits = rows.reduce((n,r)=>n+r.hits.length,0);
+  const totalTix  = rows.reduce((n,r)=>n+(r.tix?r.tix.length:0),0);
 
-  const q = state.search.toLowerCase();
-  let h = '';
-  pvRows = [];
-  for (const f of filtered) {
-    const s = staleness(f.lastModified);
-    const esc = t => (t||"").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-    const cleanLink = (f.link || "").split("?")[0];
+  document.getElementById("stats").innerHTML = ts.length
+    ? '<span>' + rows.length + ' file' + (rows.length===1?'':'s') + ' · ' +
+      totalHits.toLocaleString() + ' matching screen' + (totalHits===1?'':'s') +
+      (totalTix ? ' · ' + totalTix.toLocaleString() + ' matching ticket' + (totalTix===1?'':'s') : '') +
+      (weakCount ? ' · ' + weakCount + ' more mention it in their text' : '') + '</span>' +
+      '<span>Eye = preview · click the words to open in Figma</span>'
+    : '<span>' + rows.length + ' of ' + state.files.length + ' files</span>' +
+      '<span><span class="dotk" style="background:var(--fresh)"></span>Fresh &lt;30d</span>' +
+      '<span><span class="dotk" style="background:var(--recent)"></span>1–3mo</span>' +
+      '<span><span class="dotk" style="background:var(--aging)"></span>3–6mo</span>' +
+      '<span><span class="dotk" style="background:var(--stale)"></span>6mo+</span>';
 
-    let matchInfo = '';
-    const ts = terms(q);
-    if (ts.length && (f.labels || []).length) {
-      const pageName = {};
-      for (const p of (f.pagesData || [])) pageName[p.id] = p.name;
+  const list = document.getElementById("list");
+  if (!rows.length) { list.innerHTML = '<div class="none">Nothing matches. Try fewer words.</div>'; return; }
 
-      const hits = f.labels.filter(l => matchesAll(l.t, ts));
-      if (hits.length) {
-        const SHOW = 10;
-        matchInfo = '<div class="match-info" style="margin-top:7px;display:flex;flex-wrap:wrap;gap:6px">';
-        for (const l of hits.slice(0, SHOW)) {
-          const pg = pageName[l.p] ? ' \u00b7 ' + esc(pageName[l.p]) : '';
-          matchInfo += '<span title="Open in Figma" onclick="openNode(\'' + esc(f.id) + '\',\'' + esc(l.id) + '\')"' +
-            ' style="padding:4px 9px;background:rgba(139,92,246,0.15);border:1px solid rgba(139,92,246,0.3);' +
-            'border-radius:5px;color:var(--tag-text);font-size:11px;cursor:pointer;white-space:nowrap">' +
-            esc(l.t) + '<span style="color:var(--text-muted)">' + pg + '</span></span>';
-        }
-        if (hits.length > SHOW) {
-          matchInfo += '<span style="font-size:11px;color:var(--text-muted);align-self:center">+' +
-            (hits.length - SHOW) + ' more</span>';
-        }
-        matchInfo += '</div>';
-      }
+  let h = "";
+  const weakStart = rows.findIndex(r => r.weak);
+  rows.forEach((r, fi) => {
+    if (fi === weakStart && weakStart !== -1 && state.showWeak)
+      h += '<div class="weakhead">Text found inside these files, but nothing is named for it</div>';
+    const f = r.f;
+    const sel = state.sel && state.sel.fi === fi;
+    const link = (f.link || figmaUrl(f.id)).split("?")[0];
+    h += '<div class="card' + (sel ? ' sel' : '') + (r.weak ? ' weak' : '') + '" data-f="' + fi + '">';
+    h += '<div class="ctop"><div style="min-width:0">' +
+           '<a class="fname" href="' + esc(link) + '" target="_blank" rel="noopener">' + esc(f.name) + '</a>' +
+           '<button class="ic fic" data-pv="1" data-f="' + fi + '" data-l="0" ' +
+             'title="Preview this file" aria-label="Preview">' + EYE + '</button>' +
+           '<div class="fsub">' + esc(f.projectName || "Untagged") + ' · ' +
+             (f.pages||[]).length + ' pages · ' + (f.labels||[]).length + ' screens' +
+             (r.hits.length ? ' · <span style="color:var(--tag)">' + r.hits.length + ' matching</span>' : '') +
+             (state.jira ? ' · ' + ((f._tx||[]).length
+                ? '<span class="tcount" data-tix="' + fi + '">' + (f._tx||[]).length +
+                  ' ticket' + ((f._tx||[]).length===1?'':'s') + '</span>'
+                : '<span style="color:var(--text-muted)">no tickets</span>') : '') +
+             (r.weak ? ' · <span class="weakish">text inside this file</span>' : '') +
+           '</div></div>';
+    h += '<span class="tag">' + esc(f.module || "Other") + '</span>';
+    h += '<span class="time">' + timeAgo(f.lastModified) + '</span>';
+    h += '<span class="sdot" style="background:' + STALE[staleness(f.lastModified)] + '"></span></div>';
+
+    if (r.hits.length) {
+      const open = state.expanded[fi];
+      const show = open ? r.hits : r.hits.slice(0, CHIP_LIMIT);
+      h += '<div class="chips">';
+      show.forEach((l, li) => {
+        const idx = r.hits.indexOf(l);
+        const on = sel && state.sel.li === idx;
+        const page = f._pn[l.p] || "";
+        const url = figmaUrl(f.id, l.id, false);
+        h += '<span class="chip' + (on ? ' on' : '') + '" data-f="' + fi + '" data-l="' + idx + '">' +
+               '<a class="ctxt" href="' + esc(url) + '" target="_blank" rel="noopener" ' +
+                 'title="Open this screen in Figma">' +
+                 '<b>' + mark(l.t, ts) + '</b>' +
+                 (page ? '<i>· ' + esc(page) + '</i>' : '') +
+               '</a>' +
+               '<button class="ic" data-pv="1" data-f="' + fi + '" data-l="' + idx + '" ' +
+                 'title="Preview in the panel" aria-label="Preview">' + EYE + '</button>' +
+             '</span>';
+      });
+      if (r.hits.length > CHIP_LIMIT)
+        h += '<button class="more" data-more="' + fi + '">' +
+             (open ? "show fewer" : "+" + (r.hits.length - CHIP_LIMIT) + " more") + '</button>';
+      h += '</div>';
     }
 
-    h += '<div class="file-row" data-i="' + pvRows.length + '">';
-    pvRows.push(f);
-    const ri = pvRows.length - 1;
-    h += '<div style="min-width:0"><a href="'+esc(cleanLink)+'" target="_blank" rel="noopener" class="file-name">'+esc(f.name)+'</a>'
-       + '<button class="ic" data-pv="1" data-i="'+ri+'" title="Preview in the panel" aria-label="Preview">'+EYE+'</button>'
-       + '<a class="ic" href="'+esc(cleanLink)+'" target="_blank" rel="noopener" title="Open the file in a new tab" aria-label="Open in new tab">'+EXT+'</a>'
-       + '<div class="file-project">'+esc(f.projectName)+'</div>'+matchInfo+'</div>';
-    h += '<div style="padding-top:2px"><span class="tag">'+(f.module||"Other")+'</span></div>';
-    h += '<div class="time">'+timeAgo(f.lastModified)+'</div>';
-    h += '<div style="display:flex;justify-content:flex-end;padding-top:4px"><span class="staleness-dot" style="background:'+STALE_COLORS[s]+'"></span></div>';
+    // Jira tickets: the ones that match the search, or the whole list once the
+    // ticket count in the subtitle is clicked.
+    const txAll = f._tx || [];
+    const txOpen = !!state.tixOpen[fi];
+    const txMatch = (r.tix || []).length > 0;
+    const txSrc = txMatch ? r.tix : (txOpen ? txAll : []);
+    const txShow = (txOpen || txSrc.length <= CHIP_LIMIT) ? txSrc : txSrc.slice(0, CHIP_LIMIT);
+    if (txShow.length) {
+      h += '<div class="tixw"><div class="tixh">' +
+           (txMatch ? r.tix.length + ' matching ticket' + (r.tix.length===1?'':'s')
+                    : txAll.length + ' Jira ticket' + (txAll.length===1?'':'s') + ' against this file') +
+           '</div><div class="tixc">';
+      txShow.forEach(t => {
+        h += '<a class="tchip" href="' + esc(t.u || "") + '" target="_blank" rel="noopener" ' +
+               'title="' + esc(t.s || "") + '">' +
+               '<span class="tdot" style="background:' + tcol(t.s) + '"></span>' +
+               '<b>' + mark(t.k || "", ts) + '</b>' +
+               '<u>' + mark(t.t || "", ts) + '</u></a>';
+      });
+      h += '</div>';
+      if (txSrc.length > txShow.length)
+        h += '<button class="more" data-tix="' + fi + '">+' +
+             (txSrc.length - txShow.length) + ' more</button>';
+      else if (txOpen)
+        h += '<button class="more" data-tix="' + fi + '">show fewer</button>';
+      h += '</div>';
+    }
     h += '</div>';
-  }
-  el.innerHTML = h;
+  });
+  if (ts.length && weakCount && !state.showWeak)
+    h += '<button class="weakbar" id="weakbar">' + weakCount +
+         ' more file' + (weakCount===1?'':'s') + ' contain this text somewhere \u2014 show</button>';
+  list.innerHTML = h;
+  const wb = document.getElementById("weakbar");
+  if (wb) wb.addEventListener("click", () => { state.showWeak = true; renderList(); });
 }
 
-const cpl = accessKey() ? document.getElementById("cpl") : null;
-if (!accessKey()) { const b = document.getElementById("cpl"); if (b) b.style.display = "none"; }
-if (cpl) cpl.addEventListener("click", async () => {
-  try { await navigator.clipboard.writeText(shareLink()); } catch (e) {}
-  const was = cpl.textContent; cpl.textContent = "Copied";
-  setTimeout(() => { cpl.textContent = was; }, 1500);
+/* ---------- preview panel ---------- */
+
+function closePanel() {
+  const n = document.getElementById("pn"); if (n) n.innerHTML = "";
+  document.getElementById("panel").classList.remove("on");
+  document.getElementById("pb").innerHTML = "";
+  state.sel = null;
+  renderList();
+}
+
+function openPanel(fi, li) {
+  const r = state.rows[fi];
+  if (!r) return;
+  const f = r.f;
+  const l = r.hits[li] || (f.labels || [])[0];
+  if (!l) { toast("No screens indexed in this file"); return; }
+
+  state.sel = { fi, li: r.hits[li] ? li : -1 };
+  renderList();
+
+  const panel = document.getElementById("panel");
+  panel.classList.add("on");
+  document.getElementById("pt").textContent = l.t;
+  document.getElementById("pc").innerHTML =
+    esc(f.name) + (f._pn[l.p] ? " · " + esc(f._pn[l.p]) : "") + (l.cn ? " · " + esc(l.cn) : "");
+
+  // Preview the section the heading titles, else its page. The heading node itself
+  // is a few words of text and shows nothing useful.
+  const target = l.c || l.p || l.id;
+  const body = document.getElementById("pb");
+  body.innerHTML = '<div class="pmsg">Loading from Figma…</div>';
+  const ifr = document.createElement("iframe");
+  ifr.allowFullscreen = true;
+  ifr.referrerPolicy = "no-referrer-when-downgrade";
+  ifr.src = "https://embed.figma.com/design/" + f.id +
+            "?node-id=" + String(target).replace(/:/g, "-") +
+            "&embed-host=" + EMBED_HOST + "&theme=dark&footer=false&page-selector=false";
+  ifr.addEventListener("load", () => { const m = body.querySelector(".pmsg"); if (m) m.remove(); });
+  body.appendChild(ifr);
+
+  // A Figma embed obeys the viewer's own permissions. When the file is not
+  // shared by link, people who are not signed in get a blank frame and no
+  // explanation - so say what is happening rather than leaving them guessing.
+  // Only warn when the index actually recorded the setting. An index built
+  // before the share audit has no linkAccess, and guessing would cry wolf.
+  const la = f.linkAccess;
+  const restricted = la && la !== "view" && la !== "edit";
+  document.getElementById("pn").innerHTML = !restricted ? "" :
+    '<div class="pnote"><b>Restricted file.</b> This one is not shared by link, so the ' +
+    'preview stays blank until you are signed in to Figma with access to it.</div>';
+
+  const exact = figmaUrl(f.id, l.id, false);
+  document.getElementById("pa").innerHTML =
+    '<a class="pbtn main" href="' + esc(exact) + '" target="_blank" rel="noopener">Open this screen</a>' +
+    '<a class="pbtn" href="' + esc(figmaUrl(f.id, l.id, true)) + '" target="_blank" rel="noopener">Dev Mode</a>' +
+    '<a class="pbtn" href="' + esc((f.link || figmaUrl(f.id)).split("?")[0]) + '" target="_blank" rel="noopener">Go to file</a>' +
+    '<button class="pbtn" id="cp">Copy link</button>';
+  document.getElementById("cp").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(exact); toast("Link copied"); }
+    catch { window.prompt("Copy this link:", exact); }
+  });
+}
+
+/* ---------- interaction ---------- */
+
+document.addEventListener("click", e => {
+  const more = e.target.closest("[data-more]");
+  if (more) { const fi = more.dataset.more; state.expanded[fi] = !state.expanded[fi]; renderList(); return; }
+
+  const tx = e.target.closest("[data-tix]");
+  if (tx) { e.preventDefault(); const fi = tx.dataset.tix;
+            state.tixOpen[fi] = !state.tixOpen[fi]; renderList(); return; }
+
+  const pv = e.target.closest("[data-pv]");
+  if (pv) { e.preventDefault(); openPanel(Number(pv.dataset.f), Number(pv.dataset.l)); return; }
+
+  if (e.target.closest("#px")) { closePanel(); return; }
+  if (e.target.closest("a")) return;            // any link opens in its own tab
+  if (e.target.closest(".panel")) return;
+
+  const chip = e.target.closest(".chip");
+  if (chip) { openPanel(Number(chip.dataset.f), Number(chip.dataset.l)); return; }
+
+  const card = e.target.closest(".card");
+  if (card) openPanel(Number(card.dataset.f), 0);
 });
 
-loadData();
+document.addEventListener("keydown", e => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+    e.preventDefault();
+    const q = document.getElementById("q");
+    if (q) { q.focus(); q.select(); }
+    return;
+  }
+  if (e.key === "Escape") {
+    if (document.getElementById("panel").classList.contains("on")) { closePanel(); return; }
+    const q = document.getElementById("q");
+    if (q && q.value) { q.value = ""; setQuery(""); renderList(); }
+  }
+});
+
+
+load();
 </script>
 </body>
 </html>

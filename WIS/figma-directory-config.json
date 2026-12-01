@@ -216,5 +216,19 @@
     }
   ],
   "product": "WorkInSync",
-  "_readme": "WorkInSync Figma Directory. This lists files one by one, carried over from the original repo. It can be switched to folder-based discovery like ETS later - add a \"folders\" list and the indexer picks every file inside them up automatically."
+  "_readme": "WorkInSync Figma Directory. This lists files one by one, carried over from the original repo. It can be switched to folder-based discovery like ETS later - add a \"folders\" list and the indexer picks every file inside them up automatically.",
+  "indexWords": true,
+  "excludeFiles": [
+    "deprecated",
+    "depreceated",
+    "dump",
+    "experiment",
+    "graveyard",
+    "sandbox",
+    "archive",
+    "untitled",
+    "backup",
+    "trash",
+    "scrap"
+  ]
 }

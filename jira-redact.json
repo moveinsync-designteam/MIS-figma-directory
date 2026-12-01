@@ -1,0 +1,10 @@
+{
+  "_readme": [
+    "Names removed from Jira ticket titles before they are published.",
+    "The directory is a public page: a title like '[BOFA] attendance upload'",
+    "puts a client name on the open internet. Each name here becomes [client].",
+    "Leave the list empty to publish titles exactly as Jira has them.",
+    "Takes effect on the next Refresh Jira cross-reference run."
+  ],
+  "names": []
+}

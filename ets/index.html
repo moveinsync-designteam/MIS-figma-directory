@@ -32,10 +32,6 @@
      browser's own grey face and system font */
   button.lnk{font-family:inherit;cursor:pointer;line-height:1.55;
              -webkit-appearance:none;appearance:none}
-  /* The access link is the one control people must be able to find. It gets the
-     accent, not the muted treatment the navigation links use. */
-  #cpl{color:#5eead4;background:rgba(45,212,191,0.15);border-color:rgba(45,212,191,0.5);font-weight:500}
-  #cpl:hover{color:#0a0a0a;background:var(--accent);border-color:var(--accent)}
 
   .shell{display:flex;align-items:flex-start}
   .col{flex:1;min-width:0}
@@ -74,6 +70,8 @@
   .chip:hover{border-color:var(--accent-border);background:var(--accent-soft)}
   .chip.on{border-color:var(--accent);background:var(--accent-soft);color:#ccfbf1}
   .chip b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:460px}
+  /* The words are the link; the eye beside them is the only icon. */
+  .ctxt{display:inline-flex;align-items:center;gap:6px;min-width:0;color:inherit;text-decoration:none}
   .chip mark{background:rgba(45,212,191,0.26);color:#ccfbf1;border-radius:2px;padding:0 1px}
   .chip i{font-style:normal;font-size:10.5px;color:var(--text-muted);white-space:nowrap}
   .ic{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex:0 0 22px;
@@ -122,6 +120,9 @@
   .pmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;
         padding:26px;font-size:11.5px;color:var(--text-muted);line-height:1.65}
   .pa{display:flex;gap:7px;padding:10px 14px;border-top:1px solid var(--border);flex-wrap:wrap}
+  .pnote{font-size:11px;line-height:1.5;color:#fcd34d;background:rgba(245,158,11,0.1);
+         border-top:1px solid rgba(245,158,11,0.25);padding:8px 14px}
+  .pnote b{color:#fde68a;font-weight:600}
   .pbtn{font-size:11.5px;padding:7px 12px;border-radius:7px;border:1px solid var(--border);
         background:rgba(255,255,255,0.04);color:var(--text-dim);cursor:pointer;font-family:inherit;
         text-decoration:none;white-space:nowrap}
@@ -155,7 +156,6 @@
   </div>
   <div class="hl">
     <span class="meta" id="metaInfo"></span>
-    <button class="lnk" id="cpl" type="button" title="Copy the link that includes the access key">Copy access link</button>
     <a class="lnk" href="../WIS/">WorkInSync &rarr;</a>
     <a class="lnk" href="../">All directories</a>
   </div>
@@ -173,6 +173,7 @@
       <button class="px" id="px" title="Close">&times;</button>
     </div>
     <div class="pb" id="pb"></div>
+    <div id="pn"></div>
     <div class="pa" id="pa"></div>
   </aside>
 </div>
@@ -189,14 +190,11 @@ const CHIP_LIMIT = 12;
 const EYE = '<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" ' +
   'stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">' +
   '<path d="M1.2 8S3.7 3.6 8 3.6 14.8 8 14.8 8 12.3 12.4 8 12.4 1.2 8 1.2 8z"/><circle cx="8" cy="8" r="1.9"/></svg>';
-const EXT = '<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" ' +
-  'stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">' +
-  '<path d="M9.5 2.2H13.8V6.5"/><path d="M13.8 2.2 7.4 8.6"/>' +
-  '<path d="M11.6 9.4v3.5a1 1 0 0 1-1 1h-7.4a1 1 0 0 1-1-1V5.5a1 1 0 0 1 1-1h3.5"/></svg>';
 
 const state = { files: [], q: "", module: "All", project: "All",
                 sort: "lastModified-desc", expanded: {}, tixOpen: {}, sel: null,
-                rows: [], showWeak: false, jira: false, jiraCount: 0 };
+                rows: [], showWeak: false, jira: false, jiraCount: 0,
+                vocab: null, syn: null, common: null, ex: [], hl: [], sortTouched: false };
 
 // Jira statuses collapse to four buckets for the dot on each ticket chip.
 const TSTAT = {
@@ -262,10 +260,7 @@ async function openBlob(buf) {
   return gunzipJSON(plain);
 }
 
-function shareLink() {
-  const k = accessKey();
-  return location.origin + location.pathname + (k ? "#k=" + k : "");
-}
+
 
 /* ---------- load ---------- */
 
@@ -305,11 +300,16 @@ async function loadJira() {
     const tx = (rec && rec.tickets) || [];
     for (const t of tx) if (!t.u && base) t.u = base + t.k;
     f._tx = tx;
-    f._ts = tx.map(t => (t.k || "") + " " + (t.t || "") + " " + (t.s || "")).join(" \u00b7 ").toLowerCase();
+    for (const t of tx) t._n = nrm((t.k || "") + " " + (t.t || "") + " " + (t.s || ""));
+    f._ts = tx.map(t => t._n).join(" | ");
     for (const t of tx) if (!seen[t.k]) { seen[t.k] = 1; n++; }
   }
+  for (const f of state.files) for (const t of (f._tx || [])) for (const w of toks(t.t || "")) state.vocab.push(w);
+  state.vocab = [...new Set(state.vocab)];
+  expCache.clear();
   state.jira = true;
   state.jiraCount = n;
+  setQuery(state.q);
   const mi = document.getElementById("metaInfo");
   if (mi && mi.textContent.indexOf("Jira") === -1)
     mi.textContent += " \u00b7 " + n.toLocaleString() + " Jira tickets";
@@ -321,10 +321,13 @@ async function load() {
     state.files = await fetchIndex();
   } catch (e) {
     if (e && e.code === "nokey")
-      return fail("Access link needed", "This directory is private. Open it with the access link your team shares — the one ending in <code>#k=…</code>. Paste the whole thing, including everything after the #.");
+      return fail("This copy is encrypted",
+        "The published data is sealed but this page has no key. Remove the " +
+        "<code>SITE_KEY</code> secret and re-run the index workflow to publish it unsealed.");
     if (e && e.code === "badkey") {
       try { localStorage.removeItem(KEY_STORE); } catch (x) {}
-      return fail("That link no longer works", "That access key does not open this directory. It may have been rotated — ask whoever shares the link for the current one.");
+      return fail("Stored key is stale",
+        "This browser remembered an old key. It has been cleared — reload the page.");
     }
     return fail("Could not load the index",
       "<code>figma-directory-data.bin</code> must sit next to this page. If the directory has not been " +
@@ -335,13 +338,39 @@ async function load() {
     return fail("Nothing indexed yet",
       "Add Figma folder links to <code>ets/figma-directory-config.json</code> and commit.");
 
+  // Normalise once, here, rather than on every keystroke. This is also what
+  // makes the looser matching affordable: searching is then pure comparison.
+  const vocab = new Set(), df = new Map();
   for (const f of state.files) {
     f._pn = {};
     for (const p of (f.pagesData || [])) f._pn[p.id] = p.name;
-    // every word found inside the designs, for the weaker "text somewhere in this file" tier
-    f._wt = " " + (f.words || []).join(" ") + " ";
+    f._n   = nrm(f.name);
+    f._tag = nrm((f.module || "") + " " + (f.projectName || ""));
+    f._lab = (f.labels || []).map(l => nrm(l.t + " " + (f._pn[l.p] || "")));
+    f._pg  = (f.pagesData || []).map(p => nrm(p.name));
+    // everything this file is NAMED after, in one string: lets a two-word query
+    // land when the words sit on different screens ("panic" here, "button" there)
+    f._all = f._n + " " + f._tag + " " + f._lab.join(" ") + " " + f._pg.join(" ");
+    // every word found inside the designs: real evidence, but the weakest we have
+    f._txt = nrm((f.searchText || "") + " " + (f.words || []).join(" "));
+    const here = new Set();
+    for (const t of toks(f.name)) { vocab.add(t); here.add(t); }
+    for (const t of toks(f._tag)) { vocab.add(t); here.add(t); }
+    for (const l of (f.labels || [])) for (const t of toks(l.t)) { vocab.add(t); here.add(t); }
+    for (const p of (f.pagesData || [])) for (const t of toks(p.name)) { vocab.add(t); here.add(t); }
+    for (const t of here) df.set(t, (df.get(t) || 0) + 1);
   }
+  state.vocab = [...vocab];
+  // How ordinary is each word? "button", "view" and "screen" sit in almost every
+  // file and say nothing about what you are looking for, so they are allowed to
+  // be absent. Anything distinctive still has to be there.
+  state.common = new Set();
+  for (const [t, n] of df) if (n / state.files.length > 0.35) state.common.add(t);
+  buildSyn(null);
+  expCache.clear();
+  setQuery(state.q);
   render();
+  loadSyn();
   loadJira();
 }
 
@@ -354,8 +383,216 @@ function fail(title, body) {
 /* ---------- helpers ---------- */
 
 function esc(t){return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
-function terms(q){return (q||"").toLowerCase().split(/\s+/).filter(Boolean);}
-function hasAll(h,ts){const s=(h||"").toLowerCase();return ts.every(t=>s.includes(t));}
+// Words that mean the same thing around here. Searching any word in a group
+// finds the others, so "drunk test" reaches "Sobriety Check" even though the
+// word "drunk" appears nowhere in Figma.
+//
+// To add your own: edit synonyms.json at the top of the repo - one array per
+// group, any order, no code involved. It is merged with this list at load, and
+// a missing or broken file simply leaves this list in charge.
+const SYN = [
+  ["sobriety","drunk","alcohol","breath","breathalyser","breathalyzer","intoxicated","inebriated"],
+  ["noshow","absent","absence","missed","nonboarding"],
+  ["sos","panic","emergency","distress","alarm","help"],
+  ["safety","security","guard","escort","marshal","frisking","bodyguard"],
+  ["cab","taxi","car","vehicle","fleet"],
+  ["trip","ride","journey","travel","commute"],
+  ["driver","chauffeur","cabbie","pilot"],
+  ["vendor","supplier","transporter","operator","partner"],
+  ["employee","staff","rider","passenger","commuter","colleague"],
+  ["schedule","roster","rostering","timetable","shift","timing"],
+  ["cancel","cancellation","abort","revoke","withdraw"],
+  ["approval","approve","authorise","authorize","consent","signoff","sanction"],
+  ["ticket","complaint","grievance","escalation","issue"],
+  ["invoice","billing","bill","invoicing","payment","settlement"],
+  ["fare","fee","cost","price","charge","tariff","rate"],
+  ["reimbursement","claim","expense","refund"],
+  ["meal","cafeteria","catering","canteen","food","lunch","pantry"],
+  ["desk","workstation","hotdesk","seat","cubicle"],
+  ["meeting","conference","huddle","boardroom"],
+  ["visitor","guest","invitee","walkin"],
+  ["otp","passcode","pin","verification","code"],
+  ["login","signin","authentication","auth","signon"],
+  ["logout","signout"],
+  ["geofence","geofencing","boundary","perimeter","zone"],
+  ["eta","arrival","etd","departure"],
+  ["pickup","boarding","onboard","board"],
+  ["drop","dropoff","alight","destination"],
+  ["route","routing","path","itinerary"],
+  ["stop","halt","nodal","landmark"],
+  ["bgv","kyc","screening","verification","vetting"],
+  ["speeding","overspeed","overspeeding","rash","harsh"],
+  ["fatigue","drowsy","drowsiness","tired"],
+  ["accessibility","wheelchair","a11y","inclusive"],
+  ["leave","timeoff","vacation","holiday","pto"],
+  ["attendance","presence","checkin","checkout","punch"],
+  ["carpool","vanpool","pooling","rideshare","sharing"],
+  ["adhoc","ondemand","spot","unplanned"],
+  ["feedback","rating","review","survey","nps"],
+  ["notification","alert","reminder","push","toast"],
+  ["dashboard","analytics","report","reporting","insights","metrics"],
+  ["upload","import","bulk"],
+  ["download","export"],
+  ["delete","remove","deactivate","deregister"],
+  ["edit","modify","update","change","amend"],
+  ["search","filter","find","lookup"],
+  ["profile","account","settings","preferences"],
+  ["map","tracking","track","live","gps","location"],
+  ["toll","fastag"],
+  ["fuel","mileage","diesel","petrol"],
+  ["compliance","audit","policy","regulation","governance"],
+  ["check","test","validate","validation","verify","analyser","analyzer","scan"],
+  ["female","women","woman","ladies"],
+  ["office","workplace","campus","site","premises"],
+  ["parking","park","bay","slot"]
+];
+
+function buildSyn(extra) {
+  const groups = SYN.concat(Array.isArray(extra) ? extra : []);
+  const m = new Map();
+  for (const g of groups) {
+    const words = (g || []).map(x => nrm(x)).filter(Boolean);
+    for (const w of words) {
+      if (!m.has(w)) m.set(w, new Set());
+      for (const o of words) if (o !== w) m.get(w).add(o);
+    }
+  }
+  state.syn = m;
+}
+
+// Optional and entirely non-blocking: if synonyms.json is not there, or is not
+// valid JSON, the built-in list stands and nothing is said about it.
+async function loadSyn() {
+  let extra = null;
+  try {
+    const r = await fetch("../synonyms.json?v=" + Date.now());
+    if (r.ok) { const d = await r.json(); extra = Array.isArray(d) ? d : (d && d.groups); }
+  } catch (e) {}
+  buildSyn(extra);
+  expCache.clear();
+  setQuery(state.q);
+  if (state.files && state.files.length) renderList();
+}
+
+/* ---------- search ---------- */
+//
+// Three things matter, in this order. A file whose own name is what you typed
+// must come first. Near-spellings should still be found. And neither may drag
+// in results that have nothing to do with the query.
+//
+// The shape: normalise everything once at load; expand each query word to the
+// near-spellings that actually exist in this index; score every file; sort by
+// that score. Exact evidence always outscores fuzzy evidence, so the fuzziness
+// can never push a real match down the page.
+
+function nrm(s) {
+  return String(s == null ? "" : s).toLowerCase()
+    .normalize("NFD").replace(/[̀-ͯ]/g, "")    // café -> cafe
+    .replace(/[^a-z0-9]+/g, " ").trim();
+}
+function toks(s) { const n = nrm(s); return n ? n.split(" ") : []; }
+
+// Just enough stemming to join "bookings" to "booking", without turning
+// "address" into "addres".
+function stem(t) {
+  let r = t;
+  if (t.length > 5 && t.endsWith("ies")) return t.slice(0, -3) + "y";
+  else if (t.length > 5 && t.endsWith("ing")) r = t.slice(0, -3);
+  else if (t.length > 4 && t.endsWith("ed"))  r = t.slice(0, -2);
+  else if (t.length > 4 && t.endsWith("es"))  r = t.slice(0, -2);
+  else if (t.length > 3 && t.endsWith("s") && !t.endsWith("ss")) r = t.slice(0, -1);
+  // "cancelled" -> "cancell" -> "cancel"; "booking" -> "book" is left alone
+  if (r !== t && r.length > 3 && r[r.length - 1] === r[r.length - 2] && !"aeiou".includes(r[r.length - 1]))
+    r = r.slice(0, -1);
+  return r;
+}
+
+// Bounded edit distance: gives up the moment it cannot come in under the limit,
+// which is what makes it affordable across thousands of words.
+function within(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev = new Array(b.length + 1), cur = new Array(b.length + 1),
+      prev2 = new Array(b.length + 1);
+  for (let j = 0; j <= b.length; j++) prev[j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    cur[0] = i;
+    let best = cur[0];
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1,
+                        prev[j - 1] + (a.charCodeAt(i - 1) === b.charCodeAt(j - 1) ? 0 : 1));
+      // a swapped pair of letters is one slip of the fingers, not two edits
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1])
+        cur[j] = Math.min(cur[j], prev2[j - 2] + 1);
+      if (cur[j] < best) best = cur[j];
+    }
+    if (best > max) return max + 1;
+    const t = prev2; prev2 = prev; prev = cur; cur = t;
+  }
+  return prev[b.length];
+}
+
+// A query word becomes itself, its stem, and any near-spellings present in the
+// index. Near-spellings are only sought when the word appears nowhere as typed,
+// so a word that genuinely exists is never diluted by lookalikes.
+const expCache = new Map();
+function expand(t) {
+  const hit = expCache.get(t);
+  if (hit) return hit;
+  const e = { t: t, stem: stem(t), rel: [], fuzzy: [],
+              common: !!(state.common && state.common.has(t)) };
+  expCache.set(t, e);
+  if (state.syn) {
+    const g = state.syn.get(t) || state.syn.get(stem(t));
+    if (g) e.rel = [...g];
+  }
+  if (t.length < 4 || !state.vocab) return e;
+  for (const v of state.vocab) if (v.indexOf(t) !== -1) return e;     // really there
+  if (e.stem !== t && e.stem.length > 3)
+    for (const v of state.vocab) if (v.indexOf(e.stem) !== -1) return e;   // its stem is
+  const max = t.length >= 7 ? 2 : 1;
+  for (const v of state.vocab) {
+    if (v.length < 3) continue;
+    if (within(t, v, max) <= max) { e.fuzzy.push(v); if (e.fuzzy.length >= 10) break; }
+  }
+  return e;
+}
+
+// 1 = the word is there as typed. 0.8 = its stem is. 0.3 = only a near-spelling.
+function strength(hay, e) {
+  if (!hay) return 0;
+  if (hay.indexOf(e.t) !== -1) return 1;
+  if (e.stem !== e.t && e.stem.length > 2 && hay.indexOf(e.stem) !== -1) return 0.8;
+  // a synonym is a deliberate statement about meaning, so it is trusted well
+  // above a guessed spelling - but still never above the word itself
+  for (let i = 0; i < e.rel.length; i++) if (hay.indexOf(e.rel[i]) !== -1) return 0.55;
+  for (let i = 0; i < e.fuzzy.length; i++) if (hay.indexOf(e.fuzzy[i]) !== -1) return 0.3;
+  return 0;
+}
+// Every word must be accounted for. That is the accuracy floor: looser matching
+// widens what counts as a word, never how many of them may be missing.
+function allTerms(hay, ex) {
+  let m = 1, matched = 0;
+  for (let i = 0; i < ex.length; i++) {
+    const s = strength(hay, ex[i]);
+    if (s) { matched++; if (s < m) m = s; continue; }
+    if (!ex[i].common) return 0;      // a distinctive word is missing: not a match
+  }
+  return matched ? m : 0;             // every word was ordinary and none were here
+}
+
+function setQuery(q) {
+  state.q = q;
+  state.ex = toks(q).map(expand);
+  const hl = [];
+  for (const e of state.ex) {
+    hl.push(e.t);
+    if (e.stem !== e.t && e.stem.length > 2) hl.push(e.stem);
+    for (const v of e.rel) hl.push(v);
+    for (const v of e.fuzzy) hl.push(v);
+  }
+  state.hl = hl;
+}
+function terms() { return state.hl || []; }
 
 function mark(text, ts) {
   let out = esc(text);
@@ -398,46 +635,104 @@ function toast(m){
 /* ---------- filtering: files first, matching screens clustered under each ---------- */
 
 function build() {
-  const ts = terms(state.q);
-  const out = [];
+  const ex = state.ex || [], q = nrm(state.q), out = [];
+  const qre = q ? new RegExp("\\b" + q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")) : null;
+  const now = Date.now();
+
   for (const f of state.files) {
     if (state.module !== "All" && f.module !== state.module) continue;
     if (state.project !== "All" && f.projectName !== state.project) continue;
+    if (!ex.length) { out.push({ f, hits: [], tix: [], score: 0, weak: false, fuzzy: false }); continue; }
 
-    let hits = [], tix = [], tier = 0;
-    if (ts.length) {
-      hits = (f.labels || []).filter(l => hasAll(l.t + " " + (f._pn[l.p] || ""), ts));
-      // a page whose own name matches is worth showing even with no heading inside it
-      if (!hits.length) {
-        hits = (f.pagesData || []).filter(pg => hasAll(pg.name, ts))
-                 .map(pg => ({ t: pg.name, id: pg.id, p: pg.id, _page: true }));
-      }
-      // Jira: a ticket whose key, title or status carries the words. The cheap
-      // joined string is checked first so most files cost one indexOf.
-      if (state.jira && f._ts && hasAll(f._ts, ts))
-        tix = (f._tx || []).filter(t => hasAll((t.k||"") + " " + (t.t||"") + " " + (t.s||""), ts));
-      const tagHit = hasAll((f.name||"") + " " + (f.module||"") + " " + (f.projectName||""), ts);
-      if (!hits.length) {
-        // screens, then the file's own name, then tickets, then loose text
-        if (tagHit) tier = 1;
-        else if (tix.length) tier = 2;
-        else {
-          const textHit = ts.every(t => f.searchText.includes(t) || f._wt.includes(t));
-          if (!textHit) continue;
-          out.push({ f, hits: [], tix: [], tier: 3, weak: true });
-          continue;
-        }
-      }
+    let score = 0, strong = false, fuzzy = false;
+
+    // --- the file's own name: the strongest signal there is ---
+    const ns = allTerms(f._n, ex);
+    if (ns) {
+      let s = f._n === q            ? 1000      // searched "rentlz", the file IS Rentlz
+            : f._n.indexOf(q) === 0 ?  640      // name starts with it
+            : (qre && qre.test(f._n)) ? 540     // starts a word inside the name
+            : f._n.indexOf(q) !== -1 ? 420      // appears somewhere in the name
+            :                          300;     // all the words are there, scattered
+      // a short name mostly taken up by the query beats a long one merely containing it
+      s += Math.round(140 * Math.min(1, q.length / Math.max(f._n.length, 1)));
+      score += s * ns;
+      strong = true; if (ns < 1) fuzzy = true;
     }
-    out.push({ f, hits, tix, tier });
+
+    // --- module / project ---
+    const gs = allTerms(f._tag, ex);
+    if (gs) { score += 120 * gs; strong = true; if (gs < 1) fuzzy = true; }
+
+    // --- screens ---
+    const hits = [];
+    let best = 0, exactLabel = false;
+    for (let i = 0; i < f._lab.length; i++) {
+      const s = allTerms(f._lab[i], ex);
+      if (!s) continue;
+      hits.push(f.labels[i]);
+      if (s > best) best = s;
+      if (s === 1 && f._lab[i] === q) exactLabel = true;
+    }
+    if (hits.length) {
+      // more matching screens is better, but with sharply diminishing returns:
+      // one precisely-named screen should beat forty incidental ones
+      score += (210 + 26 * Math.min(hits.length, 8)) * best;
+      if (exactLabel) score += 170;
+      strong = true; if (best < 1) fuzzy = true;
+    }
+
+    // --- a page whose own name matches, when no screen inside it did ---
+    let shown = hits;
+    if (!hits.length) {
+      const pg = [];
+      for (let i = 0; i < f._pg.length; i++) {
+        const s = allTerms(f._pg[i], ex);
+        if (s) { pg.push({ t: f.pagesData[i].name, id: f.pagesData[i].id, p: f.pagesData[i].id, _page: true });
+                 if (s < 1) fuzzy = true; }
+      }
+      if (pg.length) { score += 160; strong = true; shown = pg; }
+    }
+
+    // --- Jira ---
+    let tix = [];
+    if (state.jira && f._ts && allTerms(f._ts, ex)) {
+      tix = (f._tx || []).filter(t => allTerms(t._n || "", ex));
+      if (tix.length) { score += 90 + 12 * Math.min(tix.length, 6); strong = true; }
+    }
+
+    // --- the words are all here, just not in one place ---
+    if (!strong) {
+      const s = allTerms(f._all, ex);
+      if (s) { score += 130 * s; strong = true; if (s < 1) fuzzy = true; }
+    }
+
+    // --- words inside the designs: real, but the weakest evidence there is ---
+    let weak = false;
+    if (!strong) {
+      const s = allTerms(f._txt, ex);
+      if (!s) continue;                       // nothing anywhere: not a result
+      score += 30 * s; weak = true; if (s < 1) fuzzy = true;
+    }
+
+    // recency only ever breaks a tie
+    const age = (now - new Date(f.lastModified || 0).getTime()) / 86400000;
+    score += Math.max(0, 14 - age / 26);
+
+    out.push({ f, hits: shown, tix, score, weak, fuzzy });
   }
 
-  const [by, dir] = state.sort.split("-");
+  // "Best match" means nothing without a query; fall back to newest first.
+  let [by, dir] = state.sort.split("-");
+  if (by === "relevance" && !ex.length) { by = "lastModified"; dir = "desc"; }
+  const byScore = ex.length && (by === "relevance" || !state.sortTouched);
   out.sort((a, b) => {
-    // files that actually contain a match come first, whatever the sort
-    if (ts.length) {
-      if (a.tier !== b.tier) return a.tier - b.tier;   // screens, name/tag, tickets, text
+    if (byScore) {
+      if (b.score !== a.score) return b.score - a.score;
+      return (b.f.lastModified || "").localeCompare(a.f.lastModified || "");
     }
+    // an explicitly chosen sort still keeps real matches above text-only ones
+    if (ex.length && a.weak !== b.weak) return a.weak ? 1 : -1;
     let c = 0;
     if (by === "matches") c = a.hits.length - b.hits.length;
     else if (by === "lastModified") c = new Date(a.f.lastModified||0) - new Date(b.f.lastModified||0);
@@ -462,9 +757,13 @@ function render() {
     mods.map(m=>'<option value="'+esc(m)+'"'+(state.module===m?' selected':'')+'>'+esc(m)+'</option>').join('') + '</select>';
   h += '<select id="proj"><option value="All">All projects</option>' +
     projs.map(p=>'<option value="'+esc(p)+'"'+(state.project===p?' selected':'')+'>'+esc(p)+'</option>').join('') + '</select>';
-  h += '<select id="sort">' + [["lastModified-desc","Latest first"],["lastModified-asc","Oldest first"],
-    ["name-asc","Name A→Z"],["matches-desc","Most matches"],["module-asc","Module A→Z"]]
-    .map(([v,l])=>'<option value="'+v+'"'+(state.sort===v?' selected':'')+'>'+l+'</option>').join('') + '</select>';
+  // While searching, relevance is the default and is shown as selected, so the
+  // control never claims to be sorting by date when it is not.
+  const sortNow = (state.ex.length && !state.sortTouched) ? "relevance-desc" : state.sort;
+  h += '<select id="sort">' + [["relevance-desc","Best match"],["lastModified-desc","Latest first"],
+    ["lastModified-asc","Oldest first"],["name-asc","Name A→Z"],
+    ["matches-desc","Most matches"],["module-asc","Module A→Z"]]
+    .map(([v,l])=>'<option value="'+v+'"'+(sortNow===v?' selected':'')+'>'+l+'</option>').join('') + '</select>';
 
   document.getElementById("controls").innerHTML = h;
   document.getElementById("metaInfo").textContent =
@@ -472,10 +771,16 @@ function render() {
     state.files.reduce((n,f)=>n+(f.labels||[]).length,0).toLocaleString() + " screens";
 
   const q = document.getElementById("q");
-  q.addEventListener("input", e => { state.q = e.target.value; state.expanded = {}; state.tixOpen = {}; state.showWeak = false; renderList(); });
+  q.addEventListener("input", e => { setQuery(e.target.value); state.expanded = {}; state.tixOpen = {}; state.showWeak = false; renderList(); });
   document.getElementById("mod").addEventListener("change", e => { state.module = e.target.value; renderList(); });
   document.getElementById("proj").addEventListener("change", e => { state.project = e.target.value; renderList(); });
-  document.getElementById("sort").addEventListener("change", e => { state.sort = e.target.value; renderList(); });
+  document.getElementById("sort").addEventListener("change", e => {
+    state.sort = e.target.value;
+    // Picking anything other than Best match means the person wants that order
+    // kept, even mid-search.
+    state.sortTouched = e.target.value !== "relevance-desc";
+    renderList();
+  });
 
   renderList();
   q.focus();
@@ -484,7 +789,12 @@ function render() {
 function renderList() {
   const all = build();
   state.rows = all;
-  const ts = terms(state.q);
+  const ts = terms();
+  // keep the sort control honest about what it is actually doing
+  const sel = document.getElementById("sort");
+  if (sel) sel.value = ts.length
+    ? (state.sortTouched ? state.sort : "relevance-desc")
+    : (state.sort === "relevance-desc" ? "lastModified-desc" : state.sort);
   const weakCount = all.filter(r => r.weak).length;
   // the text-only tier is kept out of the way unless asked for: a common word can
   // appear in almost every file and would bury the real matches
@@ -497,7 +807,7 @@ function renderList() {
       totalHits.toLocaleString() + ' matching screen' + (totalHits===1?'':'s') +
       (totalTix ? ' · ' + totalTix.toLocaleString() + ' matching ticket' + (totalTix===1?'':'s') : '') +
       (weakCount ? ' · ' + weakCount + ' more mention it in their text' : '') + '</span>' +
-      '<span>Eye = preview in the panel · arrow = open in a new tab</span>'
+      '<span>Eye = preview · click the words to open in Figma</span>'
     : '<span>' + rows.length + ' of ' + state.files.length + ' files</span>' +
       '<span><span class="dotk" style="background:var(--fresh)"></span>Fresh &lt;30d</span>' +
       '<span><span class="dotk" style="background:var(--recent)"></span>1–3mo</span>' +
@@ -520,8 +830,6 @@ function renderList() {
            '<a class="fname" href="' + esc(link) + '" target="_blank" rel="noopener">' + esc(f.name) + '</a>' +
            '<button class="ic fic" data-pv="1" data-f="' + fi + '" data-l="0" ' +
              'title="Preview this file" aria-label="Preview">' + EYE + '</button>' +
-           '<a class="ic fic" href="' + esc(link) + '" target="_blank" rel="noopener" ' +
-             'title="Open the file in a new tab" aria-label="Open in new tab">' + EXT + '</a>' +
            '<div class="fsub">' + esc(f.projectName || "Untagged") + ' · ' +
              (f.pages||[]).length + ' pages · ' + (f.labels||[]).length + ' screens' +
              (r.hits.length ? ' · <span style="color:var(--tag)">' + r.hits.length + ' matching</span>' : '') +
@@ -545,12 +853,13 @@ function renderList() {
         const page = f._pn[l.p] || "";
         const url = figmaUrl(f.id, l.id, false);
         h += '<span class="chip' + (on ? ' on' : '') + '" data-f="' + fi + '" data-l="' + idx + '">' +
-               '<b>' + mark(l.t, ts) + '</b>' +
-               (page ? '<i>· ' + esc(page) + '</i>' : '') +
+               '<a class="ctxt" href="' + esc(url) + '" target="_blank" rel="noopener" ' +
+                 'title="Open this screen in Figma">' +
+                 '<b>' + mark(l.t, ts) + '</b>' +
+                 (page ? '<i>· ' + esc(page) + '</i>' : '') +
+               '</a>' +
                '<button class="ic" data-pv="1" data-f="' + fi + '" data-l="' + idx + '" ' +
                  'title="Preview in the panel" aria-label="Preview">' + EYE + '</button>' +
-               '<a class="ic" href="' + esc(url) + '" target="_blank" rel="noopener" ' +
-                 'title="Open this screen in a new tab" aria-label="Open in new tab">' + EXT + '</a>' +
              '</span>';
       });
       if (r.hits.length > CHIP_LIMIT)
@@ -599,6 +908,7 @@ function renderList() {
 /* ---------- preview panel ---------- */
 
 function closePanel() {
+  const n = document.getElementById("pn"); if (n) n.innerHTML = "";
   document.getElementById("panel").classList.remove("on");
   document.getElementById("pb").innerHTML = "";
   state.sel = null;
@@ -634,6 +944,17 @@ function openPanel(fi, li) {
             "&embed-host=" + EMBED_HOST + "&theme=dark&footer=false&page-selector=false";
   ifr.addEventListener("load", () => { const m = body.querySelector(".pmsg"); if (m) m.remove(); });
   body.appendChild(ifr);
+
+  // A Figma embed obeys the viewer's own permissions. When the file is not
+  // shared by link, people who are not signed in get a blank frame and no
+  // explanation - so say what is happening rather than leaving them guessing.
+  // Only warn when the index actually recorded the setting. An index built
+  // before the share audit has no linkAccess, and guessing would cry wolf.
+  const la = f.linkAccess;
+  const restricted = la && la !== "view" && la !== "edit";
+  document.getElementById("pn").innerHTML = !restricted ? "" :
+    '<div class="pnote"><b>Restricted file.</b> This one is not shared by link, so the ' +
+    'preview stays blank until you are signed in to Figma with access to it.</div>';
 
   const exact = figmaUrl(f.id, l.id, false);
   document.getElementById("pa").innerHTML =
@@ -681,16 +1002,10 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape") {
     if (document.getElementById("panel").classList.contains("on")) { closePanel(); return; }
     const q = document.getElementById("q");
-    if (q && q.value) { q.value = ""; state.q = ""; renderList(); }
+    if (q && q.value) { q.value = ""; setQuery(""); renderList(); }
   }
 });
 
-const cpl = accessKey() ? document.getElementById("cpl") : null;
-if (!accessKey()) { const b = document.getElementById("cpl"); if (b) b.style.display = "none"; }
-if (cpl) cpl.addEventListener("click", async () => {
-  try { await navigator.clipboard.writeText(shareLink()); toast("Access link copied"); }
-  catch (e) { toast(shareLink()); }
-});
 
 load();
 </script>
