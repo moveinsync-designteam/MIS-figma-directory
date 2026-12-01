@@ -1,12 +1,12 @@
 name: Refresh Jira cross-reference
 
-# Asks Jira which work items mention each Figma file already in the ETS index,
-# and writes ets/jira-index.bin next to it.
+# Asks Jira which work items mention each Figma file in a directory's index, and
+# writes the answer next to that index as jira-index.bin.
 #
 # Secrets this needs:
 #   JIRA_EMAIL  - the Atlassian account the token belongs to
 #   JIRA_TOKEN  - an Atlassian API token (id.atlassian.com -> Security -> API tokens)
-#   SITE_KEY    - the same key the Figma index is sealed with
+#   SITE_KEY    - the same key the Figma indexes are sealed with
 
 on:
   # Friday night, after the Figma index has refreshed.
@@ -18,6 +18,12 @@ on:
       - "scripts/build-jira.mjs"
       - "scripts/seal.mjs"
   workflow_dispatch:
+    inputs:
+      target:
+        description: "Which directory to cross-reference"
+        type: choice
+        options: ["both", "ets", "workinsync"]
+        default: "both"
 
 permissions:
   contents: write
@@ -32,14 +38,17 @@ concurrency:
 jobs:
   jira:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: 22
 
-      - name: Cross-reference Jira
+      # Run one directory at a time rather than as a matrix: two parallel jobs
+      # would both try to push to main and one would lose.
+      - name: Cross-reference ETS
+        if: inputs.target != 'workinsync'
         env:
           JIRA_SITE:  moveinsync.atlassian.net
           JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
@@ -49,11 +58,26 @@ jobs:
           JIRA_PATH:  ets/jira-index.bin
         run: node scripts/build-jira.mjs
 
+      - name: Cross-reference WorkInSync
+        if: inputs.target != 'ets'
+        env:
+          JIRA_SITE:  moveinsync.atlassian.net
+          JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
+          JIRA_TOKEN: ${{ secrets.JIRA_TOKEN }}
+          SITE_KEY:   ${{ secrets.SITE_KEY }}
+          DATA_PATH:  WIS/figma-directory-data.bin
+          JIRA_PATH:  WIS/jira-index.bin
+        # WorkInSync may not have been indexed yet. That is a reason to skip,
+        # not to fail the run and lose the ETS result alongside it.
+        continue-on-error: true
+        run: node scripts/build-jira.mjs
+
       - name: Publish to the site
+        if: always()
         run: |
           git config user.name  "figma-directory-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- ets/jira-index.bin
+          git add -A -- ets/jira-index.bin WIS/jira-index.bin
           if git diff --cached --quiet; then
             echo "Nothing changed - site left as is."
             exit 0
@@ -63,6 +87,7 @@ jobs:
           git push
 
       - name: Rebuild GitHub Pages
+        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api -X POST "repos/${{ github.repository }}/pages/builds" >/dev/null || echo "Pages will pick up the commit on its own."

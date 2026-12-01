@@ -1,11 +1,12 @@
 name: Refresh Figma index
 
 # Two directories live in this repo:
-#   /WIS         WorkInSync  (seeded from the original repo; refreshed only when you ask)
-#   /ets         ETS         (indexed on the schedule)
+#   /WIS         WorkInSync
+#   /ets         ETS
+# Both refresh on the same schedule and run through the same script.
 
 on:
-  # Friday night: 20:30 UTC Friday = 02:00 IST Saturday. ETS only.
+  # Friday night: 20:30 UTC Friday = 02:00 IST Saturday. Both directories.
   schedule:
     - cron: "30 20 * * 5"
   # Editing a config re-indexes just that directory.
@@ -21,8 +22,8 @@ on:
       target:
         description: "Which directory to refresh"
         type: choice
-        options: ["ets", "workinsync", "both"]
-        default: "ets"
+        options: ["both", "ets", "workinsync"]
+        default: "both"
       full:
         description: "Re-index every file, even unchanged ones"
         type: boolean
@@ -69,7 +70,7 @@ jobs:
           target="$TARGET_IN"
           if [ -z "$target" ]; then
             case "$EVENT" in
-              schedule) target="ets" ;;
+              schedule) target="both" ;;
               push)
                 e=""; w=""
                 case "$CHANGED" in *"ets/figma-directory-config.json"*) e=1 ;; esac
@@ -88,6 +89,7 @@ jobs:
         env:
           FIGMA_TOKEN:  ${{ secrets.FIGMA_TOKEN }}
           SITE_KEY:     ${{ secrets.SITE_KEY }}
+          OLD_SITE_KEY: ${{ secrets.OLD_SITE_KEY }}
           CONFIG_PATH:  ets/figma-directory-config.json
           DATA_PATH:    ets/figma-directory-data.json
           STATE_PATH:   ets/.figdir-state.json
@@ -97,12 +99,12 @@ jobs:
           COUNT_ONLY:   ${{ inputs.count_only }}
         run: node scripts/build-index.mjs
 
-      # Off the schedule on purpose: the live WorkInSync index only moves when asked.
       - name: Index WorkInSync
         if: contains(fromJSON('["workinsync","both"]'), steps.plan.outputs.target)
         env:
           FIGMA_TOKEN:  ${{ secrets.FIGMA_TOKEN }}
           SITE_KEY:     ${{ secrets.SITE_KEY }}
+          OLD_SITE_KEY: ${{ secrets.OLD_SITE_KEY }}
           CONFIG_PATH:  WIS/figma-directory-config.json
           DATA_PATH:    WIS/figma-directory-data.json
           STATE_PATH:   WIS/.figdir-state.json
